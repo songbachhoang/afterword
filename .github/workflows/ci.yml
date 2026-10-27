@@ -9,7 +9,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Install LuaJIT
-        run: sudo apt-get update && sudo apt-get install -y luajit
-      - name: Syntax, move generation and notation
+      - name: Install LuaJIT and luacheck
+        run: sudo apt-get update && sudo apt-get install -y luajit lua-check
+      - name: Syntax, lint, move generation and notation
         run: bash scripts/test.sh

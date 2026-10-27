@@ -1,6 +1,6 @@
 # Carta engine notes
 
-`plugins/carta.koplugin/carta_engine.lua` is one file of pure Lua for LuaJIT 2.1, the runtime
+`plugins/carta.koplugin/carta/games/chess/engine.lua` is one file of pure Lua for LuaJIT 2.1, the runtime
 KOReader uses. It has no dependencies beyond LuaJIT's `bit` library; `ffi` is used for the
 transposition table when available.
 

@@ -12,9 +12,9 @@ television (tv): a `>` prompt, a board, a results panel and one hint bar.
      Cmd+Shift+. in Finder) and drag the folder in; or
    - over Wi-Fi, with KOReader's SSH server on (Settings → Network → SSH server):
      `scp -P 2222 -r carta.koplugin root@<KOBO_IP>:/mnt/onboard/.adds/koreader/plugins/`
-3. Restart KOReader. Open it from Tools → More tools → Chess.
+3. Restart KOReader. Open it from Tools → More tools → Carta.
 
-To uninstall, delete the folder and `koreader/settings/carta.lua` (the saved game).
+To uninstall, delete the folder and `koreader/settings/carta/` (saved games and settings). Carta's menu → "Delete Carta's saved data" removes that folder for you.
 
 ## Playing
 
@@ -26,5 +26,5 @@ To uninstall, delete the folder and `koreader/settings/carta.lua` (the saved gam
 - Menu: new game as white, black or two players; strength easy, medium, hard (3 s a move) or max (10 s).
 - The game saves after every move and resumes where you left off.
 
-`carta_autotest.lua` is for development only. It runs only when KOReader starts
+The `carta/dev/` folder is for development only. It runs only when KOReader starts
 with `CARTA_AUTOTEST` set.

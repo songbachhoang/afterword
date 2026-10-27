@@ -1,7 +1,7 @@
 -- Notation check: UCI moves to standard algebraic notation, including the tricky cases.
 -- Usage: luajit tests/test_san.lua
 package.path = (arg[0]:match("(.*/)") or "./") .. "../plugins/carta.koplugin/?.lua;" .. package.path
-local E = require("carta_engine")
+local E = require("carta/games/chess/engine")
 
 local KIWIPETE = "r3k2r/p1ppqpb1/bn2pnp1/3PN3/1p2P3/2N2Q1p/PPPBBPPP/R3K2R w KQkq - 0 1"
 local cases = {

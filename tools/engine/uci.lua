@@ -1,6 +1,6 @@
 -- UCI front end for desktop testing: luajit uci.lua
 package.path = (arg[0]:match("(.*/)") or "./") .. "../../plugins/carta.koplugin/?.lua;" .. package.path
-local E = require("carta_engine")
+local E = require("carta/games/chess/engine")
 io.stdout:setvbuf("line")
 
 local function words(s)

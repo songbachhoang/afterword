@@ -2,7 +2,7 @@
 -- (chessprogramming.org "Perft Results"), plus a make/unmake consistency check.
 -- Usage: luajit tests/test_perft.lua
 package.path = (arg[0]:match("(.*/)") or "./") .. "../plugins/carta.koplugin/?.lua;" .. package.path
-local E = require("carta_engine")
+local E = require("carta/games/chess/engine")
 
 local cases = {
     { "start", E.STARTPOS, { 20, 400, 8902, 197281, 4865609 } },
@@ -43,7 +43,6 @@ for game = 1, 200 do
         E.play(moves[math.random(#moves)])
         local a = { E.debug_state() }
         local fen = E.get_fen()
-        local saved = {}
         -- Recompute from the FEN, compare, then continue from the recomputed position.
         E.set_fen(fen)
         local b = { E.debug_state() }

@@ -7,9 +7,9 @@ The first one is **Carta chess**: a chess engine written in pure Lua that plays 
 2,200 Elo, with a fast, minimal interface inspired by the
 [television](https://github.com/alexpasmantier/television) fuzzy finder.
 
-| Selecting a piece | Searching moves (`b`), board previews the highlighted one |
-|---|---|
-| ![A pawn selected, its two moves shown as chips](docs/images/piece-selected.png) | ![Searching "b": nine matching moves, cursor on Ba6](docs/images/search-preview.png) |
+| The launcher | Selecting a piece | Searching moves (`b`) |
+|---|---|---|
+| ![Carta launcher: apps grouped by section, upcoming ones with their dates](docs/images/hub.png) | ![A pawn selected, its two moves shown as chips](docs/images/piece-selected.png) | ![Searching "b": nine matching moves, cursor on Ba6](docs/images/search-preview.png) |
 
 ## Carta chess
 
@@ -35,12 +35,18 @@ KOReader and NickelMenu; [docs/kobo-setup.md](docs/kobo-setup.md) walks through 
 1. Download `carta.koplugin.zip` from Releases and unzip it, or clone this repository.
 2. Copy the `carta.koplugin` folder into `.adds/koreader/plugins/` on the Kobo.
    With the Kobo connected over USB, `scripts/install.sh` does the copy and checks every file.
-3. Restart KOReader and open **Tools → More tools → Chess**.
+3. Restart KOReader and open **Tools → More tools → Carta**, then pick Chess.
 
 ## Development
 
 ```
-plugins/carta.koplugin/   the plugin: engine, screen, menu entry, self-test
+plugins/carta.koplugin/   the plugin; one menu entry (Tools → Carta) opens the launcher
+  carta/hub.lua           television-style launcher; carta/apps.lua lists every app
+  carta/ui/               shared kits: drawing (kit), screen layout (screen),
+                          boards on squares or intersections (board), background work (thinker)
+  carta/games/chess/      engine and chess screen
+  carta/store.lua         saved state, one file per app in settings/carta/
+  carta/dev/              self-test and board gallery, never installed or packaged
 tests/                    move generation (perft) and notation tests
 tools/engine/             UCI front end and a match runner against Stockfish
 scripts/                  test, install, package and screenshot scripts
@@ -55,8 +61,8 @@ docs/                     engine notes, Kobo setup, roadmap, product notes
 
 ## What's next
 
-Thirty builds over a month: poker, Go, a Tetris speed test, vocabulary flashcards, a sleep-screen
-agenda and more. See [docs/roadmap.md](docs/roadmap.md).
+Thirty days of e-ink in November 2026: more cờ (Xiangqi, Go, caro), cards and casino games with
+no real money, party games, and calendar, to-do and smart-home tools. See [docs/roadmap.md](docs/roadmap.md).
 
 ## Credits and license
 

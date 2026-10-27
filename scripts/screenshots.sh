@@ -16,7 +16,9 @@ fi
 
 home=$root/local/kohome
 shots=$root/local/shots
-rm -rf "$shots" "$home/settings/carta.lua"
+# A fresh KOReader home every run, so no setting from an earlier run (such as a stale
+# plugin path) can leak in.
+rm -rf "$shots" "$home"
 mkdir -p "$home/plugins" "$shots"
 ln -sfn "$root/plugins/carta.koplugin" "$home/plugins/carta.koplugin"
 
@@ -31,9 +33,13 @@ for _ in $(seq 1 120); do
 done
 kill $pid 2>/dev/null || true
 
-if grep -q " ERROR" "$shots/koreader.log"; then
-    grep " ERROR" "$shots/koreader.log"
+if grep -E " ERROR|failed to run lua chunk|stack traceback" "$shots/koreader.log"; then
+    echo "KOReader reported an error (full log: $shots/koreader.log)"
     exit 1
 fi
 cat "$shots/log.txt"
+if ! grep -q "^done$" "$shots/log.txt" || grep -q "failed:" "$shots/log.txt"; then
+    echo "The self-test did not finish cleanly."
+    exit 1
+fi
 echo "Screenshots in $shots"
