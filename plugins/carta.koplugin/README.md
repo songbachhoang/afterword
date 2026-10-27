@@ -1,0 +1,30 @@
+# Carta chess for KOReader
+
+Chess against Carta, a small engine in pure Lua. The screen is laid out like
+television (tv): a `>` prompt, a board, a results panel and one hint bar.
+
+## Install on a Kobo
+
+1. The Kobo needs firmware 4.x, with KOReader and NickelMenu installed
+   (NiLuJe's One-Click Package from MobileRead).
+2. Copy this whole `carta.koplugin` folder into `/mnt/onboard/.adds/koreader/plugins/`:
+   - over USB: connect the Kobo, open `.adds/koreader/plugins/` (hidden folder:
+     Cmd+Shift+. in Finder) and drag the folder in; or
+   - over Wi-Fi, with KOReader's SSH server on (Settings → Network → SSH server):
+     `scp -P 2222 -r carta.koplugin root@<KOBO_IP>:/mnt/onboard/.adds/koreader/plugins/`
+3. Restart KOReader. Open it from Tools → More tools → Chess.
+
+To uninstall, delete the folder and `koreader/settings/carta.lua` (the saved game).
+
+## Playing
+
+- Tap a piece: its moves appear as chips and as dots on the board. Tap a dot or a chip to play.
+- Tap the prompt (or "search") and type a move: `nf3`, `exd5`, `o-o` or `e2e4`.
+  An exact match plays straight away; otherwise the matches are listed.
+- Page buttons: forward browses all legal moves, back undoes.
+  In a list, both move the cursor; the board previews the move under it.
+- Menu: new game as white, black or two players; strength easy, medium, hard (3 s a move) or max (10 s).
+- The game saves after every move and resumes where you left off.
+
+`carta_autotest.lua` is for development only. It runs only when KOReader starts
+with `CARTA_AUTOTEST` set.

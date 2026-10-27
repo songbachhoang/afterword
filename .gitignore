@@ -1,0 +1,14 @@
+# Private and machine-local: device backups, KOReader builds, test homes, screenshots.
+local/
+dist/
+
+# Never commit a Kobo database.
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+
+# OS and tool clutter
+.DS_Store
+._*
+__pycache__/
+.venv/
