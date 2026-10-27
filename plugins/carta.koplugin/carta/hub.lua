@@ -152,7 +152,7 @@ function Hub:openApp(app)
         return
     end
     local Screen = require(app.module)
-    local screen = Screen:new{ on_close = function() self:refresh("all") end }
+    local screen = Screen:new{ hub = self, on_close = function() self:refresh("all") end }
     UIManager:show(screen)
     return screen
 end

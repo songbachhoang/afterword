@@ -3,13 +3,25 @@
 Games and reading tools for e-ink, built as [KOReader](https://github.com/koreader/koreader)
 plugins and tested on a Kobo Libra 2.
 
-The first one is **Carta chess**: a chess engine written in pure Lua that plays at roughly
-2,200 Elo, with a fast, minimal interface inspired by the
+So far: a **reading planner** with a Dropbox inbox, and **Carta chess**, a pure-Lua engine
+that plays at roughly 2,200 Elo. Every screen follows the fast, minimal style of the
 [television](https://github.com/alexpasmantier/television) fuzzy finder.
 
 | The launcher | Selecting a piece | Searching moves (`b`) |
 |---|---|---|
 | ![Carta launcher: apps grouped by section, upcoming ones with their dates](docs/images/hub.png) | ![A pawn selected, its two moves shown as chips](docs/images/piece-selected.png) | ![Searching "b": nine matching moves, cursor on Ba6](docs/images/search-preview.png) |
+
+## Reading planner
+
+- **Shelves:** now (at most 3), next, someday, let go, done. Books on the device are found and
+  placed automatically: half-read books on next, finished ones on done.
+- **Time left at your pace:** KOReader's reading statistics give seconds per page for each book.
+- **Finish by a date:** pick this week, 2 weeks, end of month or next month; the planner turns it
+  into minutes a day and shows tonight's plan first. Tap it to start reading.
+- **Dropbox inbox:** books dropped into a Dropbox app folder arrive on the Kobo and land on next,
+  also on models where Kobo doesn't offer Dropbox. Setup: [docs/dropbox-setup.md](docs/dropbox-setup.md).
+
+![Reading planner: Now shelf with time left and minutes a day](docs/images/planner-now.png)
 
 ## Carta chess
 
@@ -35,7 +47,7 @@ KOReader and NickelMenu; [docs/kobo-setup.md](docs/kobo-setup.md) walks through 
 1. Download `carta.koplugin.zip` from Releases and unzip it, or clone this repository.
 2. Copy the `carta.koplugin` folder into `.adds/koreader/plugins/` on the Kobo.
    With the Kobo connected over USB, `scripts/install.sh` does the copy and checks every file.
-3. Restart KOReader and open **Tools → More tools → Carta**, then pick Chess.
+3. Restart KOReader and open **Tools → More tools → Carta**.
 
 ## Development
 
@@ -45,10 +57,11 @@ plugins/carta.koplugin/   the plugin; one menu entry (Tools → Carta) opens the
   carta/ui/               shared kits: drawing (kit), screen layout (screen),
                           boards on squares or intersections (board), background work (thinker)
   carta/games/chess/      engine and chess screen
+  carta/planner/          reading planner and Dropbox inbox; carta/net/ holds the Dropbox client
   carta/store.lua         saved state, one file per app in settings/carta/
   carta/dev/              self-test and board gallery, never installed or packaged
-tests/                    move generation (perft) and notation tests
-tools/engine/             UCI front end and a match runner against Stockfish
+tests/                    move generation (perft), notation and planner rules tests
+tools/                    UCI front end, Stockfish match runner, fake Dropbox for tests
 scripts/                  test, install, package and screenshot scripts
 docs/                     engine notes, Kobo setup, roadmap, product notes
 ```

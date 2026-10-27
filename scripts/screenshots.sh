@@ -22,6 +22,13 @@ rm -rf "$shots" "$home"
 mkdir -p "$home/plugins" "$shots"
 ln -sfn "$root/plugins/carta.koplugin" "$home/plugins/carta.koplugin"
 
+# A fake Dropbox for the planner's inbox (tools/mock_dropbox.py).
+python3 "$root/tools/mock_dropbox.py" --port-file "$shots/mock.port" &
+mock_pid=$!
+trap 'kill $mock_pid 2>/dev/null || true' EXIT
+for _ in $(seq 1 50); do [ -s "$shots/mock.port" ] && break; sleep 0.1; done
+export CARTA_DROPBOX_MOCK="http://127.0.0.1:$(cat "$shots/mock.port")"
+
 cd "$app/Contents/MacOS"
 KO_HOME="$home" CARTA_AUTOTEST="$shots" \
 EMULATE_READER_W=632 EMULATE_READER_H=840 EMULATE_READER_DPI=150 \
@@ -38,7 +45,7 @@ if grep -E " ERROR|failed to run lua chunk|stack traceback" "$shots/koreader.log
     exit 1
 fi
 cat "$shots/log.txt"
-if ! grep -q "^done$" "$shots/log.txt" || grep -q "failed:" "$shots/log.txt"; then
+if ! grep -q "^done$" "$shots/log.txt" || grep -q "failed:\|: FAILED" "$shots/log.txt"; then
     echo "The self-test did not finish cleanly."
     exit 1
 fi

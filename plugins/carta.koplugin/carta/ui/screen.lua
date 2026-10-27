@@ -35,6 +35,7 @@ local BaseScreen = InputContainer:extend{
     app_title = "carta",
     main_aspect = nil,     -- width/height of the main content, or nil to fill the space
     no_results = false,    -- true: no results panel; the main panel takes the room
+    results_count = true,  -- show "3 / 9" on the results panel
     flash_every = 10,      -- "move" refreshes between full refreshes, to clear ghosting
 }
 
@@ -118,7 +119,8 @@ function BaseScreen:paintTo(bb, x, y)
     self.chips = nil
     if self.results_panel then
         if #self.results > 0 then
-            Kit.paintPanel(bb, m, self.results_panel, self:resultsTitle(), self.cursor .. " / " .. #self.results)
+            local count = (self.results_count ~= false) and (self.cursor .. " / " .. #self.results) or nil
+            Kit.paintPanel(bb, m, self.results_panel, self:resultsTitle(), count)
             self.chips = Kit.layoutChips(m, self.results_panel, self.results, self.cursor)
             Kit.paintChips(bb, m, self.chips, self.cursor)
         else

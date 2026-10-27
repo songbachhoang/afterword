@@ -20,6 +20,11 @@ before their post day.
 Found while building the kits: cờ tướng cells come out at 8.5 mm on the Libra 2 (goal 9 mm;
 day 3 should shrink the results panel), and caro cells at 5.6 mm (day 2 needs the zoom).
 
+## Built early: reading (October 28)
+- [x] **Reading planner + Dropbox inbox.** Shelves with a 3-book Now limit, time left at your
+      pace, finish-by dates as minutes a day, and Dropbox for the Libra 2. Candidate for a
+      headline post; details in docs/product/02-reading-planner.md.
+
 ## Week 1: Cờ (November 1–7)
 - [x] **1. Sun Nov 1: Carta chess.** ~2,200 Elo in Lua on a 1 GHz e-reader (already built)
 - [ ] **2. Mon Nov 2: Cờ caro.** 15×15 gomoku. Cells are ~7 mm, so tapping zooms into a region first (M)

@@ -23,3 +23,5 @@ echo "== perft"
 luajit tests/test_perft.lua
 echo "== notation"
 luajit tests/test_san.lua
+echo "== reading planner"
+luajit tests/test_planner.lua

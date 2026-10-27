@@ -107,9 +107,14 @@ function Kit.inner(m, r)
     return Geom:new{ x = r.x + 2 * m.pad, y = top, w = r.w - 4 * m.pad, h = r.y + r.h - m.pad - top }
 end
 
--- Lays items ({label = ...}) out as chips in rows; returns the chips on the cursor's page.
+-- Lays items ({label = ...}) out as chips in rows inside a panel; returns the chips on the
+-- cursor's page.
 function Kit.layoutChips(m, r, items, cursor)
-    local area = Kit.inner(m, r)
+    return Kit.layoutChipsIn(m, Kit.inner(m, r), items, cursor)
+end
+
+-- The same, inside any area.
+function Kit.layoutChipsIn(m, area, items, cursor)
     local x0, y0, x1, y1 = area.x, area.y, area.x + area.w, area.y + area.h
     local pages, page = {}, {}
     local x, y = x0, y0

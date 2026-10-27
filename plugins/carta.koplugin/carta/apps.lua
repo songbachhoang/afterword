@@ -7,6 +7,7 @@ local _ = require("gettext")
 
 return {
     sections = {
+        { id = "reading", title = _("reading") },
         { id = "board", title = _("board games") },
         { id = "cards", title = _("cards & casino") },
         { id = "party", title = _("party") },
@@ -14,6 +15,7 @@ return {
         { id = "home", title = _("home") },
     },
     apps = {
+        { id = "planner", section = "reading", title = _("Reading planner"), module = "carta/planner/screen" },
         { id = "chess", section = "board", title = _("Chess"), module = "carta/games/chess/screen" },
         { id = "caro", section = "board", title = "Cờ caro", soon = "nov 2" },
         { id = "xiangqi", section = "board", title = "Cờ tướng", soon = "nov 3" },

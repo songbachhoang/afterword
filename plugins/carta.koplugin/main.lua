@@ -41,4 +41,27 @@ function Carta:onCartaHub()
     return true
 end
 
+-- When Wi-Fi comes up, check the Dropbox inbox (at most every 30 minutes). KOReader sends
+-- this event to each open view, so a class-level flag keeps it to one check.
+function Carta:onNetworkConnected()
+    if Carta.inbox_check_pending then return end
+    local store = require("carta/store").open("planner")
+    local Inbox = require("carta/planner/inbox")
+    local cfg = Inbox.config(store)
+    if not cfg.refresh_token or (cfg.last_sync and os.time() - cfg.last_sync < 1800) then return end
+    Carta.inbox_check_pending = true
+    UIManager:scheduleIn(3, function()
+        Carta.inbox_check_pending = false
+        local new = Inbox.sync(store)
+        if new and #new > 0 then
+            local InfoMessage = require("ui/widget/infomessage")
+            local T = require("ffi/util").template
+            UIManager:show(InfoMessage:new{
+                text = T(_("Carta inbox: %1 new, on your Next shelf."), #new),
+                timeout = 4,
+            })
+        end
+    end)
+end
+
 return Carta

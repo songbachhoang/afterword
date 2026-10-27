@@ -1,7 +1,8 @@
-# Carta chess for KOReader
+# Carta for KOReader
 
-Chess against Carta, a small engine in pure Lua. The screen is laid out like
-television (tv): a `>` prompt, a board, a results panel and one hint bar.
+A reading planner with a Dropbox inbox, and chess against Carta, a small engine in pure
+Lua. Screens are laid out like television (tv): a `>` prompt, a main panel, a results
+panel and one hint bar.
 
 ## Install on a Kobo
 
@@ -16,7 +17,13 @@ television (tv): a `>` prompt, a board, a results panel and one hint bar.
 
 To uninstall, delete the folder and `koreader/settings/carta/` (saved games and settings). Carta's menu → "Delete Carta's saved data" removes that folder for you.
 
-## Playing
+## Reading planner
+
+- Shelves: now (at most 3), next, someday, let go, done. Tap a book to select it, tap it
+  again (or **read**) to open it. **finish by…** sets a date; the prompt shows tonight's plan.
+- Dropbox inbox: see `docs/dropbox-setup.md` in the repository. **sync** checks for new books.
+
+## Playing chess
 
 - Tap a piece: its moves appear as chips and as dots on the board. Tap a dot or a chip to play.
 - Tap the prompt (or "search") and type a move: `nf3`, `exd5`, `o-o` or `e2e4`.
