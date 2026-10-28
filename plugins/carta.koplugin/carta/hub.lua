@@ -151,7 +151,12 @@ function Hub:openApp(app)
         UIManager:show(InfoMessage:new{ text = app.title .. " · " .. _("coming") .. " " .. app.soon, timeout = 2 })
         return
     end
-    local Screen = require(app.module)
+    local ok, Screen = pcall(require, app.module)
+    if not ok then
+        require("logger").err("carta: cannot open", app.id, Screen)
+        UIManager:show(InfoMessage:new{ text = app.title .. " · " .. _("not ready yet"), timeout = 2 })
+        return
+    end
     local screen = Screen:new{ hub = self, on_close = function() self:refresh("all") end }
     UIManager:show(screen)
     return screen

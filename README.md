@@ -74,8 +74,9 @@ docs/                     engine notes, Kobo setup, roadmap, product notes
 
 ## What's next
 
-Thirty days of e-ink in November 2026: more cờ (Xiangqi, Go, caro), cards and casino games with
-no real money, party games, and calendar, to-do and smart-home tools. See [docs/roadmap.md](docs/roadmap.md).
+Fourteen days of e-ink, November 1–14, 2026: Sudoku, cờ tướng and caro, Tiến lên and Texas
+Hold'em with no real money, a party game, Claude while reading and as a Claude Code remote,
+and calendar, sleep-screen agenda and smart-home tools. See [docs/roadmap.md](docs/roadmap.md).
 
 ## Credits and license
 

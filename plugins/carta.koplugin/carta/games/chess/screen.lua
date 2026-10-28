@@ -159,11 +159,18 @@ function ChessScreen:paintMain(bb)
         b:tint(sqCoords(last:sub(3, 4)))
     end
     b:paintBase(bb)
+    -- While the engine thinks it plays moves on its own board; draw the copy taken before.
+    local view = self.thinker:busy() and self.view or nil
     local check_sq
-    if Engine.in_check() then check_sq = (Engine.side_to_move() == "w") and "K" or "k" end
+    if view then
+        check_sq = view.check
+    elseif Engine.in_check() then
+        check_sq = (Engine.side_to_move() == "w") and "K" or "k"
+    end
     for c = 0, 7 do
         for r = 0, 7 do
-            local p = Engine.piece_at(sqName(c, r))
+            local p
+            if view then p = view[sqName(c, r)] else p = Engine.piece_at(sqName(c, r)) end
             if p then
                 local up = p:upper()
                 if p == up then
@@ -204,6 +211,12 @@ function ChessScreen:paintIdle(bb, rect)
         table.insert(tokens, { text = san, inverted = (i == #self.sans) })
     end
     Kit.paintFlow(bb, self.m, rect, tokens, _("tap a piece, or tap the prompt to search moves"))
+end
+
+-- One line for the self-test log.
+function ChessScreen:testSummary()
+    return string.format("status=%s | mode=%s | results=%d | moves=%s", tostring(self.status), self.mode,
+        #self.results, table.concat(self.sans, " "))
 end
 
 function ChessScreen:onShown()
@@ -252,8 +265,19 @@ function ChessScreen:playTo(from, to)
     end
 end
 
+-- The position as it stands, for drawing while the engine searches its own board.
+function ChessScreen:snapshot()
+    local view = {}
+    for c = 0, 7 do
+        for r = 0, 7 do view[sqName(c, r)] = Engine.piece_at(sqName(c, r)) end
+    end
+    if Engine.in_check() then view.check = (Engine.side_to_move() == "w") and "K" or "k" end
+    return view
+end
+
 function ChessScreen:think()
     local lv = LEVELS[self.level]
+    self.view = self:snapshot()
     self.thinker:start(function(yield)
         return Engine.think{ movetime = lv.movetime, depth = lv.depth, yield = yield }
     end, function(ok, move)

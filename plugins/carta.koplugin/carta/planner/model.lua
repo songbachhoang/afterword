@@ -117,6 +117,28 @@ function Model.targetPresets(now)
     return presets
 end
 
+-- The wake-up nudge: one line about the "now" book with a target that needs the most time
+-- per day, or nil when no book has a target. books: { title, target, seconds_left }.
+Model.NUDGE_HEAVY = 60 * 60     -- more than an hour a day suggests moving the date
+function Model.nudge(books, now)
+    local pick, pick_daily
+    for _, b in ipairs(books) do
+        if b.target and b.seconds_left and b.seconds_left > 0 then
+            local daily = (b.target < now) and math.huge or b.seconds_left / Model.daysUntil(b.target, now)
+            if not pick or daily > pick_daily then pick, pick_daily = b, daily end
+        end
+    end
+    if not pick then return nil end
+    local date = Model.formatDate(pick.target)
+    if pick.target < now then
+        return string.format("Missed %s for %s · pick a new date in the planner", date, pick.title)
+    elseif pick_daily > Model.NUDGE_HEAVY then
+        return string.format("%s needs %s a day to finish by %s · maybe move the date", pick.title,
+            Model.formatDuration(pick_daily), date)
+    end
+    return string.format("Tonight: %s of %s → done by %s", Model.formatDuration(pick_daily), pick.title, date)
+end
+
 -- The Kobo's clock resets to 2012 when its battery runs flat; dates would be nonsense.
 function Model.clockLooksWrong(now)
     return os.date("*t", now).year < 2024

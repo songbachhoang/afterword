@@ -69,5 +69,17 @@ t, a = Model.titleFromFilename("/books/The Three-Body Problem.epub")
 check("plain file name: title", t, "The Three-Body Problem")
 check("plain file name: no author", a, nil)
 
+-- Wake-up nudge
+local on_track = { title = "Three-Body", target = nov30, seconds_left = 27 * 25 * 60 }      -- 25 min/day
+local heavy = { title = "Dune", target = os.time{ year = 2026, month = 11, day = 6, hour = 23 }, seconds_left = 3 * 3600 * 3 }
+local missed = { title = "Old", target = os.time{ year = 2026, month = 11, day = 1, hour = 23 }, seconds_left = 600 }
+check("nudge: on track", Model.nudge({ on_track }, now), "Tonight: 25 min of Three-Body → done by nov 30")
+check("nudge: needs too much a day", Model.nudge({ on_track, heavy }, now),
+    "Dune needs 3h a day to finish by nov 6 · maybe move the date")
+check("nudge: missed date comes first", Model.nudge({ on_track, heavy, missed }, now),
+    "Missed nov 1 for Old · pick a new date in the planner")
+check("nudge: nothing without targets", Model.nudge({ { title = "X", seconds_left = 100 } }, now), nil)
+check("nudge: finished books don't nag", Model.nudge({ { title = "X", target = nov30, seconds_left = 0 } }, now), nil)
+
 print(failed == 0 and "planner: ok" or ("planner: " .. failed .. " failed"))
 if failed > 0 then os.exit(1) end

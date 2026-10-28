@@ -32,7 +32,9 @@ function Kit.face(name, px)
 end
 
 function Kit.textWidth(f, text)
-    return RenderText:sizeUtf8Text(0, Screen:getWidth(), f, text, true, false).x
+    -- The limit must be generous: sizeUtf8Text stops measuring at it, so a line wider than
+    -- the screen would otherwise report as fitting.
+    return RenderText:sizeUtf8Text(0, 100000, f, text, true, false).x
 end
 
 function Kit.lineHeight(f)

@@ -17,6 +17,7 @@ local Inbox = require("carta/planner/inbox")
 local Kit = require("carta/ui/kit")
 local Library = require("carta/planner/library")
 local Model = require("carta/planner/model")
+local Nudge = require("carta/planner/nudge")
 local Store = require("carta/store")
 local Screen = Device.screen
 
@@ -91,7 +92,9 @@ end
 function PlannerScreen:saveBooks()
     local out = {}
     for _i, e in ipairs(self.entries) do
-        out[e.path] = { shelf = e.shelf, added = e.added, target = e.target, md5 = e.md5 }
+        -- Title, pages and pace are kept for the wake-up nudge, which doesn't scan the device.
+        out[e.path] = { shelf = e.shelf, added = e.added, target = e.target, md5 = e.md5,
+                        title = e.title, pages = e.pages, spp = e.spp }
     end
     self.store:saveSetting("books", out)
     self.store:saveSetting("shelf", self.shelf)
@@ -146,6 +149,11 @@ end
 ---------------------------------------------------------------------------
 -- Screen hooks
 ---------------------------------------------------------------------------
+-- One line for the self-test log.
+function PlannerScreen:testSummary()
+    return string.format("shelf=%s | prompt=%s", self.shelf, tostring(self:promptText()))
+end
+
 function PlannerScreen:promptText()
     local now = os.time()
     if Model.clockLooksWrong(now) then return _("the clock looks wrong · connect to Wi-Fi to set it") end
@@ -353,6 +361,10 @@ function PlannerScreen:onHint(id)
                 if linked then self:unlinkDropbox() else self:linkDropbox() end
             end } },
             { { text = _("Check Dropbox inbox now"), callback = function() self:syncInbox() end } },
+            { { text = (Nudge.enabled(self.store) and "● " or "○ ") .. _("Nudge when the Kobo wakes"), callback = function()
+                self.store:saveSetting("nudge", not Nudge.enabled(self.store))
+                self.store:flush()
+            end } },
             { { text = _("Rescan books on this device"), callback = function()
                 self:loadBooks()
                 self:updateActions()

@@ -19,9 +19,8 @@ if grep -rln 'require("gettext")' plugins --include='*.lua' | xargs grep -n 'for
 fi
 echo "lint clean"
 
-echo "== perft"
-luajit tests/test_perft.lua
-echo "== notation"
-luajit tests/test_san.lua
-echo "== reading planner"
-luajit tests/test_planner.lua
+# Every tests/test_*.lua; each prints its checks and exits non-zero on a failure.
+for t in tests/test_*.lua; do
+    echo "== $(basename "$t" .lua)"
+    luajit "$t"
+done

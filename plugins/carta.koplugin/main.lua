@@ -41,6 +41,14 @@ function Carta:onCartaHub()
     return true
 end
 
+-- When the Kobo wakes, the reading planner may show one line about tonight's reading.
+-- KOReader sends this to each open view, so a class-level time keeps it to one nudge.
+function Carta:onResume()
+    if Carta.last_resume and os.time() - Carta.last_resume < 5 then return end
+    Carta.last_resume = os.time()
+    UIManager:scheduleIn(1, function() require("carta/planner/nudge").onWake() end)
+end
+
 -- When Wi-Fi comes up, check the Dropbox inbox (at most every 30 minutes). KOReader sends
 -- this event to each open view, so a class-level flag keeps it to one check.
 function Carta:onNetworkConnected()
