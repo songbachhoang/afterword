@@ -44,10 +44,18 @@ that plays at roughly 2,200 Elo. Every screen follows the fast, minimal style of
 You need a Kobo (or any device) running KOReader. On a Kobo, that means firmware 4.x with
 KOReader and NickelMenu; [docs/kobo-setup.md](docs/kobo-setup.md) walks through it.
 
-1. Download `carta.koplugin.zip` from Releases and unzip it, or clone this repository.
-2. Copy the `carta.koplugin` folder into `.adds/koreader/plugins/` on the Kobo.
-   With the Kobo connected over USB, `scripts/install.sh` does the copy and checks every file.
-3. Restart KOReader and open **Tools → More tools → Carta**.
+- **From the Kobo:** install the [AppStore plugin](https://github.com/omer-faruq/appstore.koplugin),
+  search for Carta and tap Install. AppStore also offers each new release as an update.
+- **By hand:** download `carta.koplugin.zip` from Releases, unzip it and copy the
+  `carta.koplugin` folder into `.adds/koreader/plugins/` on the Kobo.
+- **From a clone:** `scripts/install.sh` copies over USB, or `scripts/install.sh <kobo-ip>`
+  over Wi-Fi with KOReader's SSH server on. Both check every file
+  ([docs/kobo-setup.md](docs/kobo-setup.md)).
+
+Then restart KOReader and open **Tools → More tools → Carta**.
+
+To release: set `version` in `plugins/carta.koplugin/_meta.lua`, commit, and push a tag
+of the same version (`v0.2.0`). CI runs the tests and publishes `carta.koplugin.zip`.
 
 ## Development
 

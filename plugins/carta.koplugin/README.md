@@ -1,8 +1,8 @@
 # Carta for KOReader
 
-A reading planner with a Dropbox inbox, and chess against Carta, a small engine in pure
-Lua. Screens are laid out like television (tv): a `>` prompt, a main panel, a results
-panel and one hint bar.
+Games and reading tools for e-ink: a reading planner with a Dropbox inbox, chess, cờ tướng,
+sudoku, caro, Othello, Hold'em and party games. Screens are laid out like television (tv):
+a `>` prompt, a main panel, a results panel and one hint bar.
 
 ## Install on a Kobo
 
@@ -11,8 +11,9 @@ panel and one hint bar.
 2. Copy this whole `carta.koplugin` folder into `/mnt/onboard/.adds/koreader/plugins/`:
    - over USB: connect the Kobo, open `.adds/koreader/plugins/` (hidden folder:
      Cmd+Shift+. in Finder) and drag the folder in; or
-   - over Wi-Fi, with KOReader's SSH server on (Settings → Network → SSH server):
-     `scp -P 2222 -r carta.koplugin root@<KOBO_IP>:/mnt/onboard/.adds/koreader/plugins/`
+   - over Wi-Fi, from a clone of the repository with KOReader's SSH server on
+     (Settings → Network → SSH server): `scripts/install.sh <KOBO_IP>`; or
+   - from the Kobo itself, with the AppStore plugin (search for Carta).
 3. Restart KOReader. Open it from Tools → More tools → Carta.
 
 To uninstall, delete the folder and `koreader/settings/carta/` (saved games and settings). Carta's menu → "Delete Carta's saved data" removes that folder for you.

@@ -31,7 +31,7 @@ private until we decide to open it.
 | 14 | Wed Nov 11 | A yes button for Claude Code, and the recap | to confirm |
 
 ## Each day
-1. Install on the Kobo: `scripts/install.sh`.
+1. Install on the Kobo: `scripts/install.sh <kobo-ip>` over Wi-Fi (or no address, over USB).
 2. Play it on the device; fix what feels wrong.
 3. Film (overhead shot, soft side light, front light off), plus crisp screenshots from
    `scripts/screenshots.sh <app>`.
@@ -43,7 +43,7 @@ private until we decide to open it.
 | Oct 29 | Create the Dropbox app (for post 3) |
 | Nov 5 | A Claude API key with a spending limit (Guess the link's Claude decks) |
 | Nov 7 | Family calendar: which Google calendar; to-do: Google Tasks or your own top-3 app |
-| Nov 9 | When the repo goes public |
+| Nov 9 | When the repo goes public. On the day: add the `koreader-plugin` topic on GitHub (so AppStore lists Carta), set `version` in `_meta.lua`, and push the matching tag (`v1.0.0`) to publish the release |
 
 ## Limits that shape the list
 - No background work or notifications: syncing happens when the Kobo wakes or the app opens.

@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Runs every check that needs only LuaJIT: syntax of all Lua files, move generation, notation.
+# Runs every check that needs no KOReader: syntax and lint of all Lua files, the unit tests,
+# and the Wi-Fi install against a fake Kobo.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -24,3 +25,6 @@ for t in tests/test_*.lua; do
     echo "== $(basename "$t" .lua)"
     luajit "$t"
 done
+
+echo "== install over Wi-Fi (fake Kobo)"
+bash tests/install_wifi.sh
