@@ -1,15 +1,32 @@
 # Carta
 
-Games and reading tools for e-ink, built as [KOReader](https://github.com/koreader/koreader)
-plugins and tested on a Kobo Libra 2.
+**The apps your Kobo left out.** A reading planner with a Dropbox inbox, a 2,200 Elo chess
+engine, cờ tướng, sudoku and party games, made for e-ink and running inside
+[KOReader](https://github.com/koreader/koreader). Tested daily on a Kobo Libra 2.
 
-So far: a **reading planner** with a Dropbox inbox, and **Carta chess**, a pure-Lua engine
-that plays at roughly 2,200 Elo. Every screen follows the fast, minimal style of the
-[television](https://github.com/alexpasmantier/television) fuzzy finder.
+[Tiếng Việt](README.vi.md) · [Install](#install) · [Release notes](docs/releases/v1.0.0.md)
 
-| The launcher | Selecting a piece | Searching moves (`b`) |
+![Carta: eight apps on e-ink — planner, chess, sudoku, cờ tướng, Hold'em, Heads up, caro, Othello](docs/images/hero.png)
+
+<sub>Screenshots from KOReader running Carta's self-tests; every screen is the real plugin.</sub>
+
+## What's in it
+
+| | App | What it does |
 |---|---|---|
-| ![Carta launcher: apps grouped by section, upcoming ones with their dates](docs/images/hub.png) | ![A pawn selected, its two moves shown as chips](docs/images/piece-selected.png) | ![Searching "b": nine matching moves, cursor on Ba6](docs/images/search-preview.png) |
+| 📖 | **Reading planner** | Shelves with a three-book limit, time left at your own pace, finish-by dates turned into minutes a day, and a one-line nudge when the Kobo wakes. |
+| 📥 | **Dropbox inbox** | Drop a book into Dropbox from your phone; it lands on the Kobo's Next shelf. Works on models where Kobo doesn't offer Dropbox, like the Libra 2. |
+| ♟ | **Chess** | A pure-Lua engine at about 2,200 Elo, measured against Stockfish. Tap a piece or type `nf3`. |
+| 帥 | **Cờ tướng** | Vietnamese/Chinese chess, with an 11-lesson learn mode: every piece, the river and palace, the flying general, check and mate. |
+| 🔢 | **Sudoku** | Tap a cell, pick numbers around the grid: one number is the answer, several become pencil marks. Hints explain the next step in words. |
+| ⚫ | **Cờ caro · Othello** | Five in a row with tap-to-zoom (and the "chặn hai đầu" rule), and Othello. |
+| 🃏 | **Texas Hold'em** | Against three bots with their own personalities. Play money only. |
+| 🎉 | **Heads up · Guess the link** | Party games: the Kobo on your forehead, page buttons for correct and pass; clue decks, plus new ones written by Claude. |
+
+Every screen follows the fast, minimal style of the
+[television](https://github.com/alexpasmantier/television) fuzzy finder: a `>` prompt, a main
+panel, a results panel and one hint bar. Taps redraw only what changed, with a full refresh
+every few moves to clear ghosting, and the computer thinks in short slices so taps never wait.
 
 ## Reading planner
 
@@ -18,10 +35,9 @@ that plays at roughly 2,200 Elo. Every screen follows the fast, minimal style of
 - **Time left at your pace:** KOReader's reading statistics give seconds per page for each book.
 - **Finish by a date:** pick this week, 2 weeks, end of month or next month; the planner turns it
   into minutes a day and shows tonight's plan first. Tap it to start reading.
-- **Dropbox inbox:** books dropped into a Dropbox app folder arrive on the Kobo and land on next,
-  also on models where Kobo doesn't offer Dropbox. Setup: [docs/dropbox-setup.md](docs/dropbox-setup.md).
-
-![Reading planner: Now shelf with time left and minutes a day](docs/images/planner-now.png)
+- **Wake-up nudge:** when the Kobo wakes, one line says tonight's plan, or that a date needs moving.
+- **Dropbox inbox:** books dropped into a Dropbox app folder arrive on the Kobo and land on next.
+  Setup: [docs/dropbox-setup.md](docs/dropbox-setup.md).
 
 ## Carta chess
 
@@ -30,14 +46,13 @@ that plays at roughly 2,200 Elo. Every screen follows the fast, minimal style of
   dependencies beyond LuaJIT. Details and measurements: [docs/engine.md](docs/engine.md).
 - **Strength:** about 2,200–2,400 Elo against Stockfish's strength-limited mode, also at a
   speed that stands in for the Kobo. These are 40-game estimates; see the caveats in the engine notes.
-- **Interface:** a `>` prompt, a board, a results panel and a hint bar. Tap a piece and its moves
-  appear as chips; tap the prompt and type `nf3`, `exd5` or `o-o` to find a move. Page buttons
-  browse moves and undo.
-- **E-ink first:** each tap refreshes only the part of the screen that changed, with a full
-  refresh every 10 moves to clear ghosting. The computer thinks in 120 ms slices, so taps are
-  never blocked.
+- **Interface:** tap a piece and its moves appear as chips; tap the prompt and type `nf3`,
+  `exd5` or `o-o` to find a move. Page buttons browse moves and undo.
 - Play as white or black, or two players. Four strengths, from instant to 10 seconds a move.
   The game saves after every move.
+
+The other board games share the same kits: cờ tướng's move generator matches Fairy-Stockfish
+and Othello's matches Edax (move counts to depth 11), and every game has its own self-test.
 
 ## Install
 
@@ -54,8 +69,9 @@ KOReader and NickelMenu; [docs/kobo-setup.md](docs/kobo-setup.md) walks through 
 
 Then restart KOReader and open **Tools → More tools → Carta**.
 
-To release: set `version` in `plugins/carta.koplugin/_meta.lua`, commit, and push a tag
-of the same version (`v0.2.0`). CI runs the tests and publishes `carta.koplugin.zip`.
+To release: set `version` in `plugins/carta.koplugin/_meta.lua`, write
+`docs/releases/v<version>.md`, commit, and push the matching tag (`v1.1.0`). CI runs the
+tests and publishes `carta.koplugin.zip` with those notes.
 
 ## Development
 
@@ -64,33 +80,38 @@ plugins/carta.koplugin/   the plugin; one menu entry (Tools → Carta) opens the
   carta/hub.lua           television-style launcher; carta/apps.lua lists every app
   carta/ui/               shared kits: drawing (kit), screen layout (screen),
                           boards on squares or intersections (board), background work (thinker)
-  carta/games/chess/      engine and chess screen
+  carta/games/            chess, sudoku, xiangqi (cờ tướng), caro, othello, holdem
+  carta/party/            heads up, guess the link
   carta/planner/          reading planner and Dropbox inbox; carta/net/ holds the Dropbox client
   carta/store.lua         saved state, one file per app in settings/carta/
   carta/dev/              self-test and board gallery, never installed or packaged
-tests/                    move generation (perft), notation and planner rules tests
+tests/                    unit tests: move generation (perft), notation, planner rules, each game
 tools/                    UCI front end, Stockfish match runner, fake Dropbox for tests
 scripts/                  test, install, package and screenshot scripts
 docs/                     engine notes, Kobo setup, roadmap, product notes
 ```
 
-- `scripts/test.sh` runs the checks that need only LuaJIT (also run on every push by GitHub Actions).
-- `scripts/screenshots.sh` runs the real KOReader for macOS without a window, plays a scripted
-  game and saves a screenshot after each step.
+- `scripts/test.sh` runs the checks that need no KOReader (also run on every push by GitHub Actions).
+- `scripts/screenshots.sh [app,...]` runs the real KOReader for macOS without a window, drives
+  each app's self-test and saves a screenshot after each step. `scripts/hero.sh` builds the
+  README images from them.
 - `tools/engine/match.py` plays the engine against Stockfish and estimates its Elo
   (`pip install -r tools/engine/requirements.txt`, plus `luajit` and `stockfish`).
 
-## What's next
+## How it was made
 
-Fourteen days of e-ink, November 1–14, 2026: Sudoku, cờ tướng and caro, Tiến lên and Texas
-Hold'em with no real money, a party game, Claude while reading and as a Claude Code remote,
-and calendar, sleep-screen agenda and smart-home tools. See [docs/roadmap.md](docs/roadmap.md).
+Carta is built by a product manager, Song Bach, with Claude Code (Anthropic's coding agent)
+writing most of the code. The engine's strength, the move generators and every app are
+checked by tests rather than taken on trust: perft counts against reference engines, Elo
+matches against Stockfish, and a self-test per app that drives the real KOReader and saves
+screenshots. Daily progress: [docs/roadmap.md](docs/roadmap.md).
 
 ## Credits and license
 
 - Evaluation tables from Ronald Friederich's PeSTO.
 - Chess glyphs from GNU FreeFont's FreeSerif, which ships with KOReader.
 - Interface ideas from television by Alexandre Pasmantier.
+- KOReader, which Carta runs inside, and its AppStore plugin by omer-faruq for installs.
 
 Licensed under the GNU AGPL v3, the same license as KOReader. See [LICENSE](LICENSE).
 
