@@ -25,7 +25,7 @@ The priority is apps that are fun, safe and used daily. Keep the scope small: sh
   load, and no working 5.x launcher was found. KOReader ships a separate
   `koreader-kobov5-*.zip` build, but how to launch it is unresolved. It also has
   no page buttons, so drop the page-button features.
-- Libra 2 specs: 7" E Ink Carta 1200, 1264×1680, 300 PPI, 1 GHz CPU, 512 MB RAM,
+- Libra 2 specs: 7" E Ink Afterword 1200, 1264×1680, 300 PPI, 1 GHz CPU, 512 MB RAM,
   physical page-turn buttons, auto-rotate (G-sensor). KOReader lists it as model `Kobo_io`,
   in its Mk7 class (the older NXP generation, with mature support).
 - Screen geometry: the short side is 1264 px ≈ 107 mm. A 9 mm tap target is ≈ 106 px,

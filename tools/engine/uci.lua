@@ -1,6 +1,6 @@
 -- UCI front end for desktop testing: luajit uci.lua
-package.path = (arg[0]:match("(.*/)") or "./") .. "../../plugins/carta.koplugin/?.lua;" .. package.path
-local E = require("carta/games/chess/engine")
+package.path = (arg[0]:match("(.*/)") or "./") .. "../../plugins/afterword.koplugin/?.lua;" .. package.path
+local E = require("afterword/games/chess/engine")
 io.stdout:setvbuf("line")
 
 local function words(s)
@@ -13,7 +13,7 @@ for line in io.lines() do
     local w = words(line)
     local cmd = w[1]
     if cmd == "uci" then
-        print("id name Carta")
+        print("id name Afterword")
         print("id author Claude")
         print("option name Hash type spin default 16 min 1 max 512")
         print("uciok")

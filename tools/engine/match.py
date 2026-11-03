@@ -1,9 +1,9 @@
-"""Play Carta against Stockfish's strength-limited mode and estimate Elo.
+"""Play Afterword against Stockfish's strength-limited mode and estimate Elo.
 
-Usage: python match.py --elo 2000 --games 40 --tc 10+0.1 [--concurrency 8] [--carta-time-factor 1.0]
+Usage: python match.py --elo 2000 --games 40 --tc 10+0.1 [--concurrency 8] [--afterword-time-factor 1.0]
 
 Each opening is played twice with colors swapped. Clocks are real: a side that runs out of
-time loses. --carta-time-factor < 1 shrinks the clock Carta sees and uses, to imitate a
+time loses. --afterword-time-factor < 1 shrinks the clock Afterword sees and uses, to imitate a
 slower device.
 """
 import argparse
@@ -17,7 +17,7 @@ import chess
 import chess.engine
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-CARTA = ["luajit", os.path.join(HERE, "uci.lua")]
+AFTERWORD = ["luajit", os.path.join(HERE, "uci.lua")]
 
 OPENINGS = [
     "e2e4 e7e5 g1f3 b8c6 f1b5 a7a6",
@@ -43,20 +43,20 @@ OPENINGS = [
 ]
 
 
-def play_game(game_no, opening, carta_white, args):
+def play_game(game_no, opening, afterword_white, args):
     base, inc = args.tc.split("+")
     base, inc = float(base), float(inc)
     board = chess.Board()
     for mv in opening.split():
         board.push_uci(mv)
-    carta = chess.engine.SimpleEngine.popen_uci(CARTA)
+    afterword = chess.engine.SimpleEngine.popen_uci(AFTERWORD)
     if args.opponent:
         sf = chess.engine.SimpleEngine.popen_uci(args.opponent.split())
     else:
         sf = chess.engine.SimpleEngine.popen_uci("stockfish")
         sf.configure({"Threads": 1, "Hash": 16, "UCI_LimitStrength": True, "UCI_Elo": args.elo})
     clocks = {chess.WHITE: base, chess.BLACK: base}
-    carta_color = chess.WHITE if carta_white else chess.BLACK
+    afterword_color = chess.WHITE if afterword_white else chess.BLACK
     result = None
     try:
         while not board.is_game_over(claim_draw=True):
@@ -64,37 +64,37 @@ def play_game(game_no, opening, carta_white, args):
                 result = "1/2-1/2"
                 break
             mover = board.turn
-            is_carta = mover == carta_color
-            f = args.carta_time_factor if is_carta else 1.0
+            is_afterword = mover == afterword_color
+            f = args.afterword_time_factor if is_afterword else 1.0
             limit = chess.engine.Limit(
-                white_clock=clocks[chess.WHITE] * (f if carta_color == chess.WHITE else 1.0),
-                black_clock=clocks[chess.BLACK] * (f if carta_color == chess.BLACK else 1.0),
-                white_inc=inc * (f if carta_color == chess.WHITE else 1.0),
-                black_inc=inc * (f if carta_color == chess.BLACK else 1.0),
+                white_clock=clocks[chess.WHITE] * (f if afterword_color == chess.WHITE else 1.0),
+                black_clock=clocks[chess.BLACK] * (f if afterword_color == chess.BLACK else 1.0),
+                white_inc=inc * (f if afterword_color == chess.WHITE else 1.0),
+                black_inc=inc * (f if afterword_color == chess.BLACK else 1.0),
             )
-            if is_carta and args.carta_movetime:
-                limit = chess.engine.Limit(time=args.carta_movetime / 1000)
+            if is_afterword and args.afterword_movetime:
+                limit = chess.engine.Limit(time=args.afterword_movetime / 1000)
             t0 = time.monotonic()
-            res = (carta if is_carta else sf).play(board, limit)
+            res = (afterword if is_afterword else sf).play(board, limit)
             used = (time.monotonic() - t0) / f
-            if is_carta and args.carta_movetime:
+            if is_afterword and args.afterword_movetime:
                 used = 0
             clocks[mover] -= used
             if clocks[mover] < 0:
                 result = "0-1" if mover == chess.WHITE else "1-0"
-                print(f"game {game_no}: {'Carta' if is_carta else 'Stockfish'} lost on time", flush=True)
+                print(f"game {game_no}: {'Afterword' if is_afterword else 'Stockfish'} lost on time", flush=True)
                 break
             clocks[mover] += inc
             board.push(res.move)
         if result is None:
             result = board.result(claim_draw=True)
     finally:
-        carta.quit()
+        afterword.quit()
         sf.quit()
     if result == "1/2-1/2":
         score = 0.5
     else:
-        score = 1.0 if (result == "1-0") == carta_white else 0.0
+        score = 1.0 if (result == "1-0") == afterword_white else 0.0
     return game_no, score, result, board.ply()
 
 
@@ -104,9 +104,9 @@ def main():
     ap.add_argument("--games", type=int, default=40)
     ap.add_argument("--tc", default="10+0.1")
     ap.add_argument("--concurrency", type=int, default=8)
-    ap.add_argument("--carta-time-factor", type=float, default=1.0)
-    ap.add_argument("--carta-movetime", type=int, default=0,
-                    help="fixed ms per move for Carta (no clock), e.g. to imitate the Kobo")
+    ap.add_argument("--afterword-time-factor", type=float, default=1.0)
+    ap.add_argument("--afterword-movetime", type=int, default=0,
+                    help="fixed ms per move for Afterword (no clock), e.g. to imitate the Kobo")
     ap.add_argument("--opponent", default="",
                     help="UCI command for another opponent instead of Stockfish (--elo is then its label)")
     args = ap.parse_args()
@@ -119,7 +119,7 @@ def main():
     with ThreadPoolExecutor(args.concurrency) as pool:
         for game_no, score, result, plies in pool.map(lambda j: play_game(*j, args), jobs):
             scores.append(score)
-            print(f"game {game_no}: {result} ({plies} plies), Carta scored {score}", flush=True)
+            print(f"game {game_no}: {result} ({plies} plies), Afterword scored {score}", flush=True)
     n = len(scores)
     w, d = scores.count(1.0), scores.count(0.5)
     l = n - w - d
@@ -131,10 +131,10 @@ def main():
         se = math.sqrt(var / n)
         lo, hi = max(p - 1.96 * se, 1e-3), min(p + 1.96 * se, 1 - 1e-3)
         elo_lo, elo_hi = -400 * math.log10(1 / lo - 1), -400 * math.log10(1 / hi - 1)
-        carta_tc = f"{args.carta_movetime} ms/move" if args.carta_movetime else f"time x{args.carta_time_factor}"
-        print(f"\nvs Stockfish UCI_Elo {args.elo} at {args.tc} (Carta {carta_tc}): "
+        afterword_tc = f"{args.afterword_movetime} ms/move" if args.afterword_movetime else f"time x{args.afterword_time_factor}"
+        print(f"\nvs Stockfish UCI_Elo {args.elo} at {args.tc} (Afterword {afterword_tc}): "
               f"+{w} ={d} -{l}  score {p:.3f}  Elo diff {diff:+.0f} [{elo_lo:+.0f}, {elo_hi:+.0f}]  "
-              f"=> Carta ~{args.elo + diff:.0f}")
+              f"=> Afterword ~{args.elo + diff:.0f}")
     else:
         print(f"\nvs Stockfish UCI_Elo {args.elo} at {args.tc}: +{w} ={d} -{l}  score {p:.3f} (no Elo estimate)")
 

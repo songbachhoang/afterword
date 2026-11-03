@@ -1,7 +1,7 @@
 name: release
 
-# Pushing a tag like v0.2.0 runs the tests and publishes carta.koplugin.zip as a GitHub
-# release. KOReader's AppStore plugin installs and updates Carta from that file, and offers
+# Pushing a tag like v0.2.0 runs the tests and publishes afterword.koplugin.zip as a GitHub
+# release. KOReader's AppStore plugin installs and updates Afterword from that file, and offers
 # an update when the tag is newer than the version in _meta.lua on the device.
 on:
   push:
@@ -21,7 +21,7 @@ jobs:
         run: bash scripts/test.sh
       - name: Tag matches the version in _meta.lua
         run: |
-          version=$(sed -n 's/^ *version = "\(.*\)",$/\1/p' plugins/carta.koplugin/_meta.lua)
+          version=$(sed -n 's/^ *version = "\(.*\)",$/\1/p' plugins/afterword.koplugin/_meta.lua)
           if [ "v$version" != "$GITHUB_REF_NAME" ]; then
             echo "Tag $GITHUB_REF_NAME doesn't match version \"$version\" in _meta.lua. Update one of them."
             exit 1
@@ -35,4 +35,4 @@ jobs:
         run: |
           notes=docs/releases/$GITHUB_REF_NAME.md
           if [ -f "$notes" ]; then set -- --notes-file "$notes"; else set -- --generate-notes; fi
-          gh release create "$GITHUB_REF_NAME" dist/carta.koplugin.zip --title "Carta $GITHUB_REF_NAME" "$@"
+          gh release create "$GITHUB_REF_NAME" dist/afterword.koplugin.zip --title "Afterword $GITHUB_REF_NAME" "$@"

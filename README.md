@@ -1,4 +1,4 @@
-# Carta
+# Afterword
 
 **The apps your Kobo left out.** A reading planner with a Dropbox inbox, a 2,200 Elo chess
 engine, cờ tướng, sudoku and party games, made for e-ink and running inside
@@ -6,9 +6,9 @@ engine, cờ tướng, sudoku and party games, made for e-ink and running inside
 
 [Tiếng Việt](README.vi.md) · [Install](#install) · [Release notes](docs/releases/v1.0.0.md)
 
-![Carta: eight apps on e-ink — planner, chess, sudoku, cờ tướng, Hold'em, Heads up, caro, Othello](docs/images/hero.png)
+![Afterword: eight apps on e-ink — planner, chess, sudoku, cờ tướng, Hold'em, Heads up, caro, Othello](docs/images/hero.png)
 
-<sub>Screenshots from KOReader running Carta's self-tests; every screen is the real plugin.</sub>
+<sub>Screenshots from KOReader running Afterword's self-tests; every screen is the real plugin.</sub>
 
 ## What's in it
 
@@ -39,7 +39,7 @@ every few moves to clear ghosting, and the computer thinks in short slices so ta
 - **Dropbox inbox:** books dropped into a Dropbox app folder arrive on the Kobo and land on next.
   Setup: [docs/dropbox-setup.md](docs/dropbox-setup.md).
 
-## Carta chess
+## Afterword chess
 
 - **Engine:** iterative deepening alpha-beta with a transposition table, null-move pruning,
   late move reductions and quiescence search; PeSTO evaluation tables. One Lua file, no
@@ -60,31 +60,31 @@ You need a Kobo (or any device) running KOReader. On a Kobo, that means firmware
 KOReader and NickelMenu; [docs/kobo-setup.md](docs/kobo-setup.md) walks through it.
 
 - **From the Kobo:** install the [AppStore plugin](https://github.com/omer-faruq/appstore.koplugin),
-  search for Carta and tap Install. AppStore also offers each new release as an update.
-- **By hand:** download `carta.koplugin.zip` from Releases, unzip it and copy the
-  `carta.koplugin` folder into `.adds/koreader/plugins/` on the Kobo.
+  search for Afterword and tap Install. AppStore also offers each new release as an update.
+- **By hand:** download `afterword.koplugin.zip` from Releases, unzip it and copy the
+  `afterword.koplugin` folder into `.adds/koreader/plugins/` on the Kobo.
 - **From a clone:** `scripts/install.sh` copies over USB, or `scripts/install.sh <kobo-ip>`
   over Wi-Fi with KOReader's SSH server on. Both check every file
   ([docs/kobo-setup.md](docs/kobo-setup.md)).
 
-Then restart KOReader and open **Tools → More tools → Carta**.
+Then restart KOReader and open **Tools → More tools → Afterword**.
 
-To release: set `version` in `plugins/carta.koplugin/_meta.lua`, write
+To release: set `version` in `plugins/afterword.koplugin/_meta.lua`, write
 `docs/releases/v<version>.md`, commit, and push the matching tag (`v1.1.0`). CI runs the
-tests and publishes `carta.koplugin.zip` with those notes.
+tests and publishes `afterword.koplugin.zip` with those notes.
 
 ## Development
 
 ```
-plugins/carta.koplugin/   the plugin; one menu entry (Tools → Carta) opens the launcher
-  carta/hub.lua           television-style launcher; carta/apps.lua lists every app
-  carta/ui/               shared kits: drawing (kit), screen layout (screen),
+plugins/afterword.koplugin/   the plugin; one menu entry (Tools → Afterword) opens the launcher
+  afterword/hub.lua           television-style launcher; afterword/apps.lua lists every app
+  afterword/ui/               shared kits: drawing (kit), screen layout (screen),
                           boards on squares or intersections (board), background work (thinker)
-  carta/games/            chess, sudoku, xiangqi (cờ tướng), caro, othello, holdem
-  carta/party/            heads up, guess the link
-  carta/planner/          reading planner and Dropbox inbox; carta/net/ holds the Dropbox client
-  carta/store.lua         saved state, one file per app in settings/carta/
-  carta/dev/              self-test and board gallery, never installed or packaged
+  afterword/games/            chess, sudoku, xiangqi (cờ tướng), caro, othello, holdem
+  afterword/party/            heads up, guess the link
+  afterword/planner/          reading planner and Dropbox inbox; afterword/net/ holds the Dropbox client
+  afterword/store.lua         saved state, one file per app in settings/afterword/
+  afterword/dev/              self-test and board gallery, never installed or packaged
 tests/                    unit tests: move generation (perft), notation, planner rules, each game
 tools/                    UCI front end, Stockfish match runner, fake Dropbox for tests
 scripts/                  test, install, package and screenshot scripts
@@ -100,7 +100,7 @@ docs/                     engine notes, Kobo setup, roadmap, product notes
 
 ## How it was made
 
-Carta is built by a product manager, Song Bach, with Claude Code (Anthropic's coding agent)
+Afterword is built by a product manager, Song Bach, with Claude Code (Anthropic's coding agent)
 writing most of the code. The engine's strength, the move generators and every app are
 checked by tests rather than taken on trust: perft counts against reference engines, Elo
 matches against Stockfish, and a self-test per app that drives the real KOReader and saves
@@ -111,7 +111,7 @@ screenshots. Daily progress: [docs/roadmap.md](docs/roadmap.md).
 - Evaluation tables from Ronald Friederich's PeSTO.
 - Chess glyphs from GNU FreeFont's FreeSerif, which ships with KOReader.
 - Interface ideas from television by Alexandre Pasmantier.
-- KOReader, which Carta runs inside, and its AppStore plugin by omer-faruq for installs.
+- KOReader, which Afterword runs inside, and its AppStore plugin by omer-faruq for installs.
 
 Licensed under the GNU AGPL v3, the same license as KOReader. See [LICENSE](LICENSE).
 

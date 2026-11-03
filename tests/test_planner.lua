@@ -1,8 +1,8 @@
 -- luacheck: no max line length
 -- Reading planner rules: shelves, time left, daily minutes, target dates, file-name titles.
 -- Usage: luajit tests/test_planner.lua
-package.path = (arg[0]:match("(.*/)") or "./") .. "../plugins/carta.koplugin/?.lua;" .. package.path
-local Model = require("carta/planner/model")
+package.path = (arg[0]:match("(.*/)") or "./") .. "../plugins/afterword.koplugin/?.lua;" .. package.path
+local Model = require("afterword/planner/model")
 
 local failed = 0
 local function check(name, got, want)

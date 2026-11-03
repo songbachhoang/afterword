@@ -23,7 +23,7 @@ firmware first: Settings → Device information.
 without any error, and KOReader crashed on start with "module not found". Compare file
 counts or checksums after copying, or copy with `rsync -rc`.
 
-## Installing Carta over Wi-Fi
+## Installing Afterword over Wi-Fi
 
 After the first USB install, updates can go over Wi-Fi through KOReader's SSH server.
 
@@ -36,13 +36,13 @@ After the first USB install, updates can go over Wi-Fi through KOReader's SSH se
    It shows the Kobo's address.
 3. On the Mac: `scripts/install.sh <that address>`.
 
-The script copies Carta to a side folder on the Kobo, reads it back to check every file,
+The script copies Afterword to a side folder on the Kobo, reads it back to check every file,
 and only then swaps it in, so a dropped connection never leaves half an install. Files
 deleted from the repo disappear from the Kobo too. Restart KOReader afterwards. Leave
 **Login without password** off: with it on, anyone on the same Wi-Fi can get in.
 
-Once Carta is public, the [AppStore plugin](https://github.com/omer-faruq/appstore.koplugin)
-installs and updates it from the Kobo itself, using the `carta.koplugin.zip` that each
+Once Afterword is public, the [AppStore plugin](https://github.com/omer-faruq/appstore.koplugin)
+installs and updates it from the Kobo itself, using the `afterword.koplugin.zip` that each
 GitHub release carries.
 
 ## Settings worth changing

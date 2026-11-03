@@ -1,9 +1,9 @@
 -- luacheck: no max line length
 -- Heads up rules: decks, dealing without repeats, scoring, the time limit, recent words.
 -- Usage: luajit tests/test_headsup.lua
-package.path = (arg[0]:match("(.*/)") or "./") .. "../plugins/carta.koplugin/?.lua;" .. package.path
-local Decks = require("carta/party/headsup/decks")
-local Game = require("carta/party/headsup/game")
+package.path = (arg[0]:match("(.*/)") or "./") .. "../plugins/afterword.koplugin/?.lua;" .. package.path
+local Decks = require("afterword/party/headsup/decks")
+local Game = require("afterword/party/headsup/game")
 
 local failed = 0
 local function check(name, got, want)

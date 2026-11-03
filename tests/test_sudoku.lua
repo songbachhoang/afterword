@@ -1,8 +1,8 @@
 -- luacheck: no max line length
 -- Sudoku logic: solver, uniqueness check, generator difficulty, grader steps and hints.
 -- Usage: luajit tests/test_sudoku.lua
-package.path = (arg[0]:match("(.*/)") or "./") .. "../plugins/carta.koplugin/?.lua;" .. package.path
-local Logic = require("carta/games/sudoku/logic")
+package.path = (arg[0]:match("(.*/)") or "./") .. "../plugins/afterword.koplugin/?.lua;" .. package.path
+local Logic = require("afterword/games/sudoku/logic")
 local bit = require("bit")
 
 local failed = 0

@@ -6,23 +6,26 @@
 #
 # Finder can silently skip files when copying many of them to a Kobo, so this script
 # compares every file afterwards instead of trusting the copy. The development folder
-# (carta/dev) is never installed.
+# (afterword/dev) is never installed.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-PLUGIN=plugins/carta.koplugin
+PLUGIN=plugins/afterword.koplugin
 NAME=$(basename "$PLUGIN")
+# Afterword was called Carta until v1.0.0. Its old folder is removed so KOReader doesn't load
+# both; saved games and settings move over by themselves on first start.
+OLD_NAME=carta.koplugin
 
 if [ $# -ge 1 ]; then
     host=$1
-    # CARTA_SSH and KOBO_PLUGINS exist for tests/install_wifi.sh, which fakes the Kobo.
+    # AFTERWORD_SSH and KOBO_PLUGINS exist for tests/install_wifi.sh, which fakes the Kobo.
     plugins=${KOBO_PLUGINS:-/mnt/onboard/.adds/koreader/plugins}
     work=$(mktemp -d)
     # One SSH connection for every step, so a password is asked for at most once.
     ssh_opts=(-p 2222 -o ConnectTimeout=10 -o ControlMaster=auto -o ControlPath="$work/ssh" -o ControlPersist=60)
-    kobo() { ${CARTA_SSH:-ssh} "${ssh_opts[@]}" "root@$host" "$@"; }
-    trap '${CARTA_SSH:-ssh} "${ssh_opts[@]}" -O exit "root@$host" >/dev/null 2>&1 || true; rm -rf "$work"' EXIT
+    kobo() { ${AFTERWORD_SSH:-ssh} "${ssh_opts[@]}" "root@$host" "$@"; }
+    trap '${AFTERWORD_SSH:-ssh} "${ssh_opts[@]}" -O exit "root@$host" >/dev/null 2>&1 || true; rm -rf "$work"' EXIT
 
-    rsync -r --exclude 'carta/dev/' --exclude '._*' --exclude '.DS_Store' "$PLUGIN/" "$work/stage/"
+    rsync -r --exclude 'afterword/dev/' --exclude '._*' --exclude '.DS_Store' "$PLUGIN/" "$work/stage/"
     echo "Copying $NAME to $host over Wi-Fi..."
     if ! kobo "test -d '$plugins'"; then
         echo "Can't reach $plugins on $host. On the Kobo: KOReader → Settings → Network →"
@@ -48,7 +51,7 @@ if [ $# -ge 1 ]; then
 
     # Swap in the new folder. This also removes files that no longer exist in the repo.
     kobo "cd '$plugins' && rm -rf '$NAME.old' && if [ -d '$NAME' ]; then mv '$NAME' '$NAME.old'; fi \
-        && mv '$NAME.new' '$NAME' && rm -rf '$NAME.old' && sync"
+        && mv '$NAME.new' '$NAME' && rm -rf '$NAME.old' '$OLD_NAME' && sync"
     echo "All $count files verified. Restart KOReader to load them (menu → Exit → Restart KOReader)."
     exit 0
 fi
@@ -67,8 +70,12 @@ if [ ! -d "$dest" ]; then
     exit 1
 fi
 
+if [ -d "$dest/$OLD_NAME" ]; then
+    echo "Removing the old $OLD_NAME (Afterword was called Carta)..."
+    rm -rf "${dest:?}/$OLD_NAME"
+fi
 echo "Copying $NAME to $dest..."
-rsync -rc --delete --exclude 'carta/dev/' --exclude '._*' --exclude '.DS_Store' "$PLUGIN/" "$dest/$NAME/"
+rsync -rc --delete --exclude 'afterword/dev/' --exclude '._*' --exclude '.DS_Store' "$PLUGIN/" "$dest/$NAME/"
 sync
 
 bad=0
@@ -80,7 +87,7 @@ while IFS= read -r -d '' f; do
         echo "MISMATCH: $rel"
         bad=1
     fi
-done < <(find "$PLUGIN" -type f ! -path '*/carta/dev/*' ! -name '._*' ! -name '.DS_Store' -print0)
+done < <(find "$PLUGIN" -type f ! -path '*/afterword/dev/*' ! -name '._*' ! -name '.DS_Store' -print0)
 if [ $bad -ne 0 ]; then
     echo "Some files did not copy correctly. Run the script again."
     exit 1

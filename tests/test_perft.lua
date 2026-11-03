@@ -1,8 +1,8 @@
 -- Move-generation check: perft node counts against the standard reference positions
 -- (chessprogramming.org "Perft Results"), plus a make/unmake consistency check.
 -- Usage: luajit tests/test_perft.lua
-package.path = (arg[0]:match("(.*/)") or "./") .. "../plugins/carta.koplugin/?.lua;" .. package.path
-local E = require("carta/games/chess/engine")
+package.path = (arg[0]:match("(.*/)") or "./") .. "../plugins/afterword.koplugin/?.lua;" .. package.path
+local E = require("afterword/games/chess/engine")
 
 local cases = {
     { "start", E.STARTPOS, { 20, 400, 8902, 197281, 4865609 } },

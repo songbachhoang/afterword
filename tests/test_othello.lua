@@ -6,8 +6,8 @@
 -- other side has; a finished game has no moves. Depths 1–8 are the widely published counts;
 -- 9–11 match Edax 4.6 (`-count games`) and OEIS A124004, and depths 1–10 were reproduced by
 -- an independent Python bitboard implementation.
-package.path = (arg[0]:match("(.*/)") or "./") .. "../plugins/carta.koplugin/?.lua;" .. package.path
-local E = require("carta/games/othello/engine")
+package.path = (arg[0]:match("(.*/)") or "./") .. "../plugins/afterword.koplugin/?.lua;" .. package.path
+local E = require("afterword/games/othello/engine")
 
 local failed = 0
 local function check(name, ok, detail)

@@ -29,23 +29,25 @@ fi
 exit $status
 FAKE
 chmod +x "$tmp/ssh"
-export CARTA_SSH="$tmp/ssh" KOBO_PLUGINS="$plugins"
+export AFTERWORD_SSH="$tmp/ssh" KOBO_PLUGINS="$plugins"
 
 fail() { echo "install_wifi: FAILED: $*"; exit 1; }
 
+mkdir -p "$plugins/carta.koplugin" && touch "$plugins/carta.koplugin/main.lua"
 bash scripts/install.sh kobo.test >"$tmp/out1" || { cat "$tmp/out1"; fail "fresh install"; }
-diff -rq plugins/carta.koplugin/main.lua "$plugins/carta.koplugin/main.lua" >/dev/null || fail "main.lua differs"
-[ ! -e "$plugins/carta.koplugin/carta/dev" ] || fail "dev folder was installed"
-[ ! -e "$plugins/carta.koplugin.new" ] && [ ! -e "$plugins/carta.koplugin.old" ] || fail "leftover folders"
+[ ! -e "$plugins/carta.koplugin" ] || fail "the old carta.koplugin is still installed"
+diff -rq plugins/afterword.koplugin/main.lua "$plugins/afterword.koplugin/main.lua" >/dev/null || fail "main.lua differs"
+[ ! -e "$plugins/afterword.koplugin/afterword/dev" ] || fail "dev folder was installed"
+[ ! -e "$plugins/afterword.koplugin.new" ] && [ ! -e "$plugins/afterword.koplugin.old" ] || fail "leftover folders"
 
-touch "$plugins/carta.koplugin/carta/stale.lua"
+touch "$plugins/afterword.koplugin/afterword/stale.lua"
 bash scripts/install.sh kobo.test >"$tmp/out2" || { cat "$tmp/out2"; fail "reinstall"; }
-[ ! -e "$plugins/carta.koplugin/carta/stale.lua" ] || fail "file removed from the repo stayed on the Kobo"
+[ ! -e "$plugins/afterword.koplugin/afterword/stale.lua" ] || fail "file removed from the repo stayed on the Kobo"
 
-echo "-- marker" >>"$plugins/carta.koplugin/hub-marker.lua"
+echo "-- marker" >>"$plugins/afterword.koplugin/hub-marker.lua"
 if FAKE_DAMAGE=1 bash scripts/install.sh kobo.test >"$tmp/out3"; then fail "damaged copy was accepted"; fi
 grep -q "doesn't match" "$tmp/out3" || fail "no mismatch message"
-[ -e "$plugins/carta.koplugin/hub-marker.lua" ] || fail "installed version was touched"
-[ ! -e "$plugins/carta.koplugin.new" ] || fail "damaged copy left behind"
+[ -e "$plugins/afterword.koplugin/hub-marker.lua" ] || fail "installed version was touched"
+[ ! -e "$plugins/afterword.koplugin.new" ] || fail "damaged copy left behind"
 
 echo "install_wifi: ok ($(tail -1 "$tmp/out2"))"

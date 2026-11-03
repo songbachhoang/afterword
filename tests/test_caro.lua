@@ -2,8 +2,8 @@
 -- Cờ caro rules and computer player: wins in all four directions, chặn hai đầu, the
 -- computer takes a five and blocks fours, and how long each level takes per move.
 -- Usage: luajit tests/test_caro.lua          (add "selfplay" for a few games between levels)
-package.path = (arg[0]:match("(.*/)") or "./") .. "../plugins/carta.koplugin/?.lua;" .. package.path
-local AI = require("carta/games/caro/ai")
+package.path = (arg[0]:match("(.*/)") or "./") .. "../plugins/afterword.koplugin/?.lua;" .. package.path
+local AI = require("afterword/games/caro/ai")
 
 local failed = 0
 local function check(name, got, want)

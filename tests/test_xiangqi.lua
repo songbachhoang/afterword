@@ -5,8 +5,8 @@
 -- Every perft number below was computed independently with Fairy-Stockfish (pyffish 0.0.90,
 -- variant "xiangqi") by walking legal_moves/get_fen in Python. Its legal move lists also
 -- matched this engine's in 75,198 positions from 400 random games.
-package.path = (arg[0]:match("(.*/)") or "./") .. "../plugins/carta.koplugin/?.lua;" .. package.path
-local E = require("carta/games/xiangqi/engine")
+package.path = (arg[0]:match("(.*/)") or "./") .. "../plugins/afterword.koplugin/?.lua;" .. package.path
+local E = require("afterword/games/xiangqi/engine")
 
 local failed = 0
 local function check(name, ok, detail)
@@ -206,7 +206,7 @@ check("easy search returns a move", best ~= nil)
 ---------------------------------------------------------------------------
 -- Lessons: every position loads, the focus piece can move, and the task can be solved.
 ---------------------------------------------------------------------------
-local Lessons = require("carta/games/xiangqi/lessons")
+local Lessons = require("afterword/games/xiangqi/lessons")
 for i, l in ipairs(Lessons) do
     local name = "lesson " .. i .. " (" .. l.title .. ")"
     E.set_fen(l.fen)

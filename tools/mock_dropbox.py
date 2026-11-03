@@ -1,4 +1,4 @@
-"""A fake Dropbox for testing Carta's inbox end to end, on 127.0.0.1 over plain HTTP.
+"""A fake Dropbox for testing Afterword's inbox end to end, on 127.0.0.1 over plain HTTP.
 
 It checks what the real Dropbox would: the PKCE challenge, bearer tokens, and that the
 Dropbox-API-Arg header is plain ASCII. It also makes the first file listing fail with 401,

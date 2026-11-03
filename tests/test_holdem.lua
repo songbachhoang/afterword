@@ -3,11 +3,11 @@
 -- side pots, split pots, busting, button), bots (equity, personalities, determinism).
 -- Usage: luajit tests/test_holdem.lua            (about 2 s)
 --        HOLDEM_FULL=1 luajit tests/test_holdem.lua   (also all 133,784,560 seven-card hands, ~25 s more)
-package.path = (arg[0]:match("(.*/)") or "./") .. "../plugins/carta.koplugin/?.lua;" .. package.path
-local Cards = require("carta/games/holdem/cards")
-local Eval = require("carta/games/holdem/evaluator")
-local Game = require("carta/games/holdem/game")
-local Bots = require("carta/games/holdem/bots")
+package.path = (arg[0]:match("(.*/)") or "./") .. "../plugins/afterword.koplugin/?.lua;" .. package.path
+local Cards = require("afterword/games/holdem/cards")
+local Eval = require("afterword/games/holdem/evaluator")
+local Game = require("afterword/games/holdem/game")
+local Bots = require("afterword/games/holdem/bots")
 
 local failed = 0
 local function check(name, got, want)

@@ -1,6 +1,6 @@
-# Carta engine notes
+# Afterword engine notes
 
-`plugins/carta.koplugin/carta/games/chess/engine.lua` is one file of pure Lua for LuaJIT 2.1, the runtime
+`plugins/afterword.koplugin/afterword/games/chess/engine.lua` is one file of pure Lua for LuaJIT 2.1, the runtime
 KOReader uses. It has no dependencies beyond LuaJIT's `bit` library; `ffi` is used for the
 transposition table when available.
 
@@ -38,7 +38,7 @@ Measured with `tools/engine/match.py`: 40 games per row, openings played from bo
 real clocks, Stockfish 19 with `UCI_LimitStrength` (anchored to CCRL Blitz ratings, 1320–3190)
 on an Apple M4 Pro.
 
-| Opponent | Carta's time | Result | Estimate |
+| Opponent | Afterword's time | Result | Estimate |
 |---|---|---|---|
 | Stockfish 2000 | 10+0.1 clock | +29 =5 −6 | ~2230 |
 | Stockfish 2400 | 10+0.1 clock | +12 =6 −22 | ~2310 |

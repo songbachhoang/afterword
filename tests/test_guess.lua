@@ -2,10 +2,10 @@
 -- Guess the link: decks, turns and scoring, and the Claude deck writer against a fake
 -- transport (the real API is never called).
 -- Usage: luajit tests/test_guess.lua
-package.path = (arg[0]:match("(.*/)") or "./") .. "../plugins/carta.koplugin/?.lua;" .. package.path
-local Decks = require("carta/party/guess/decks")
-local Game = require("carta/party/guess/game")
-local Claude = require("carta/party/guess/claude")
+package.path = (arg[0]:match("(.*/)") or "./") .. "../plugins/afterword.koplugin/?.lua;" .. package.path
+local Decks = require("afterword/party/guess/decks")
+local Game = require("afterword/party/guess/game")
+local Claude = require("afterword/party/guess/claude")
 
 local failed = 0
 local function check(name, got, want)

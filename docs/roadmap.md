@@ -6,8 +6,8 @@ are built up front, then tested on the device day by day while filming. The repo
 private until we decide to open it.
 
 ## Already built
-- [x] **Carta hub**, **UI kit**, **board kit**, per-app self-tests (`scripts/screenshots.sh <app>`).
-- [x] **Carta chess**: ~2,200 Elo in Lua on a 1 GHz e-reader.
+- [x] **Afterword hub**, **UI kit**, **board kit**, per-app self-tests (`scripts/screenshots.sh <app>`).
+- [x] **Afterword chess**: ~2,200 Elo in Lua on a 1 GHz e-reader.
 - [x] **Reading planner**: shelves with a 3-book Now limit, time left at your pace, finish-by
       dates as minutes a day, and a nudge when the Kobo wakes.
 - [x] **Dropbox inbox**: Dropbox for the Libra 2 (needs the Dropbox app; see docs/dropbox-setup.md).
@@ -42,7 +42,7 @@ private until we decide to open it.
 |---|---|
 | Oct 29 | Create the Dropbox app (for post 3) |
 | Nov 5 | A Claude API key with a spending limit (Guess the link's Claude decks) |
-| Nov 5 | Go public: create the GitHub repo, push, add the `koreader-plugin` topic (so AppStore lists Carta), upload `docs/images/social.png` as the social preview, push tag `v1.0.0`. Release notes: docs/releases/v1.0.0.md |
+| Nov 5 | Go public: create the GitHub repo, push, add the `koreader-plugin` topic (so AppStore lists Afterword), upload `docs/images/social.png` as the social preview, push tag `v1.0.0`. Release notes: docs/releases/v1.0.0.md |
 | Nov 7 | Family calendar: which Google calendar; to-do: Google Tasks or your own top-3 app |
 
 ## Limits that shape the list

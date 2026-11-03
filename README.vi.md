@@ -1,4 +1,4 @@
-# Carta
+# Afterword
 
 **Những ứng dụng mà Kobo bỏ quên.** Kế hoạch đọc sách có hộp thư Dropbox, cờ vua với
 engine khoảng 2.200 Elo, cờ tướng, sudoku và trò chơi nhóm — làm riêng cho màn hình e-ink,
@@ -6,9 +6,9 @@ chạy bên trong [KOReader](https://github.com/koreader/koreader). Thử mỗi 
 
 [English](README.md) · [Cài đặt](#cài-đặt) · [Ghi chú phát hành](docs/releases/v1.0.0.md)
 
-![Carta: tám ứng dụng trên e-ink](docs/images/hero.png)
+![Afterword: tám ứng dụng trên e-ink](docs/images/hero.png)
 
-<sub>Ảnh chụp từ KOReader khi chạy bộ tự kiểm tra của Carta; mọi màn hình đều là plugin thật.</sub>
+<sub>Ảnh chụp từ KOReader khi chạy bộ tự kiểm tra của Afterword; mọi màn hình đều là plugin thật.</sub>
 
 ## Có gì bên trong
 
@@ -34,17 +34,17 @@ Cần một máy Kobo (hoặc máy khác) đang chạy KOReader. Với Kobo, đ�
 KOReader và NickelMenu; xem hướng dẫn [docs/kobo-setup.md](docs/kobo-setup.md) (tiếng Anh).
 
 - **Ngay trên Kobo:** cài [AppStore plugin](https://github.com/omer-faruq/appstore.koplugin),
-  tìm "Carta" và chạm Install. AppStore cũng báo khi có bản mới.
-- **Tự chép:** tải `carta.koplugin.zip` ở mục Releases, giải nén, chép thư mục
-  `carta.koplugin` vào `.adds/koreader/plugins/` trên Kobo.
+  tìm "Afterword" và chạm Install. AppStore cũng báo khi có bản mới.
+- **Tự chép:** tải `afterword.koplugin.zip` ở mục Releases, giải nén, chép thư mục
+  `afterword.koplugin` vào `.adds/koreader/plugins/` trên Kobo.
 - **Từ mã nguồn:** `scripts/install.sh` chép qua cáp USB, hoặc `scripts/install.sh <ip-của-kobo>`
   qua Wi-Fi khi bật SSH server của KOReader. Cả hai đều kiểm tra từng tệp.
 
-Sau đó khởi động lại KOReader và mở **Tools → More tools → Carta**.
+Sau đó khởi động lại KOReader và mở **Tools → More tools → Afterword**.
 
 ## Làm ra thế nào
 
-Carta do một product manager, Song Bach, làm cùng Claude Code (trợ lý lập trình của
+Afterword do một product manager, Song Bach, làm cùng Claude Code (trợ lý lập trình của
 Anthropic), phần lớn mã do Claude viết. Sức mạnh engine, bộ sinh nước đi và từng ứng dụng
 đều được kiểm chứng bằng test chứ không chỉ tin lời: đếm nước đi so với engine tham chiếu,
 đấu Elo với Stockfish, và mỗi ứng dụng có một bài tự kiểm tra chạy trên KOReader thật.
