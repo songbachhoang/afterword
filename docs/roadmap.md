@@ -42,8 +42,8 @@ private until we decide to open it.
 |---|---|
 | Oct 29 | Create the Dropbox app (for post 3) |
 | Nov 5 | A Claude API key with a spending limit (Guess the link's Claude decks) |
+| Nov 5 | Go public: create the GitHub repo, push, add the `koreader-plugin` topic (so AppStore lists Carta), upload `docs/images/social.png` as the social preview, push tag `v1.0.0`. Release notes: docs/releases/v1.0.0.md |
 | Nov 7 | Family calendar: which Google calendar; to-do: Google Tasks or your own top-3 app |
-| Nov 9 | Go public: create the GitHub repo, push, add the `koreader-plugin` topic (so AppStore lists Carta), upload `docs/images/social.png` as the social preview, push tag `v1.0.0`. Release notes: docs/releases/v1.0.0.md |
 
 ## Limits that shape the list
 - No background work or notifications: syncing happens when the Kobo wakes or the app opens.
