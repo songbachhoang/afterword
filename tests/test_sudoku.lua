@@ -93,38 +93,57 @@ local function playByHints(puzzle, solution)
     return true, n, longest
 end
 
-local KINDS = { "easy", "medium", "hard" }
-local PER_LEVEL = 12
+local KINDS = Logic.LEVELS       -- gentle, easy, medium, hard, expert
+local PER_LEVEL = 10
 local longest_text = 0
+local avg_clues, avg_deep = {}, {}
 for li, level in ipairs(KINDS) do
+    local tech = Logic.TECH[level]
     local rand = rng(1000 + li)
-    local all_unique, all_level, all_harder, all_steps, all_hints = true, true, true, true, true
-    local ms, worst, clues = 0, 0, 0
+    local all_unique, all_level, all_harder, all_steps, all_hints, all_deep = true, true, true, true, true, true
+    local ms, worst, clues, deep_sum = 0, 0, 0, 0
     for _k = 1, PER_LEVEL do
         local t0 = os.clock()
-        local puzzle, solution = Logic.generate(level, { random = rand })
+        local puzzle, solution, g = Logic.generate(level, { random = rand })
         local t = (os.clock() - t0) * 1000
         ms, worst = ms + t, math.max(worst, t)
-        local n = 0
-        for i = 1, 81 do if puzzle[i] ~= 0 then n = n + 1 end end
-        clues = clues + n
+        if not puzzle then
+            all_unique, all_level = false, false
+            break
+        end
+        clues = clues + g.clues
         if Logic.countSolutions(puzzle, 2) ~= 1 then all_unique = false end
         if Logic.format(Logic.solve(puzzle)) ~= Logic.format(solution) then all_unique = false end
-        if Logic.grade(puzzle).level ~= li then all_level = false end
-        -- It really needs its level: one level lower is not enough.
-        if li > 1 and Logic.grade(puzzle, li - 1).level ~= 4 then all_harder = false end
+        -- It needs the tier's top technique, and nothing harder.
+        if Logic.grade(puzzle).level ~= tech then all_level = false end
+        -- It really needs that technique: one level lower cannot finish it.
+        if tech > 1 and Logic.grade(puzzle, tech - 1).level ~= 4 then all_harder = false end
+        -- hard uses the level-3 moves sparingly; expert leans on them.
+        local deep = Logic.grade(puzzle).deep
+        deep_sum = deep_sum + deep
+        if level == "hard" and deep > 2 then all_deep = false end
+        if level == "expert" and deep < 3 then all_deep = false end
         if not stepsValid(puzzle, solution) then all_steps = false end
         local ok, _n, longest = playByHints(puzzle, solution)
         if not ok then all_hints = false end
         longest_text = math.max(longest_text, longest or 0)
     end
+    avg_clues[level] = clues / PER_LEVEL
+    avg_deep[level] = deep_sum / PER_LEVEL
     check(level .. ": every puzzle has exactly one solution", all_unique, true)
     check(level .. ": grader rates every puzzle " .. level, all_level, true)
-    if li > 1 then check(level .. ": easier techniques are not enough", all_harder, true) end
+    if tech > 1 then check(level .. ": easier techniques are not enough", all_harder, true) end
+    if level == "hard" or level == "expert" then
+        check(level .. ": advanced-step count fits the tier", all_deep, true)
+    end
     check(level .. ": every grader step matches the solution", all_steps, true)
     check(level .. ": hints alone solve it, all correct", all_hints, true)
     print(string.format("  %s: %.1f ms average, %.1f ms worst, %.1f clues", level, ms / PER_LEVEL, worst, clues / PER_LEVEL))
 end
+-- The tiers are genuinely different, not just relabelled: gentle is roomier than easy, and
+-- expert leans on the advanced techniques more than hard does.
+check("gentle leaves more clues than easy", avg_clues.gentle > avg_clues.easy, true)
+check("expert needs more advanced steps than hard", avg_deep.expert > avg_deep.hard, true)
 check("hint texts fit the message area (<= 130 chars)", longest_text <= 130, true)
 
 -- Hints on a specific grid

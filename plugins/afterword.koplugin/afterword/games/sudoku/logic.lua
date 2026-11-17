@@ -483,14 +483,15 @@ local function apply(st, s)
     end
 end
 
--- Rates a puzzle by solving it the way a person would. Returns { level, steps, counts }:
+-- Rates a puzzle by solving it the way a person would. Returns { level, steps, deep, counts }:
 -- level 1-3 is the hardest technique needed (0 when already solved), 4 when the techniques
--- here are not enough (or, with max_level, when something harder than that is needed).
+-- here are not enough (or, with max_level, when something harder than that is needed). deep is
+-- how many of the steps needed a level-3 technique, which separates hard from expert puzzles.
 -- trace, when given, receives every step (for tests).
 function Logic.grade(values, max_level, trace)
     max_level = max_level or 3
     local st = newState(values)
-    local res = { level = 0, steps = 0, counts = {} }
+    local res = { level = 0, steps = 0, deep = 0, counts = {} }
     while not solved(st) do
         local s = findHidden(st) or findNaked(st) or findElimination(st, max_level)
         if not s then
@@ -500,20 +501,34 @@ function Logic.grade(values, max_level, trace)
         apply(st, s)
         if trace then trace[#trace + 1] = s end
         if s.level > res.level then res.level = s.level end
+        if s.level == 3 then res.deep = res.deep + 1 end
         res.steps = res.steps + 1
         res.counts[s.kind] = (res.counts[s.kind] or 0) + 1
     end
     return res
 end
 
-local LEVEL_OF = { easy = 1, medium = 2, hard = 3 }
-local NAME_OF = { "easy", "medium", "hard" }
--- Fewest clues each level leaves, so easy puzzles stay quick and friendly.
-local MIN_CLUES = { easy = 36, medium = 26, hard = 0 }
+-- Five difficulty tiers, easiest first. tech is the hardest technique a tier needs: gentle and
+-- easy both need only singles and differ by how many clues are left (gentle is roomy, easy is
+-- lean); medium adds the level-2 moves; hard and expert both need the level-3 moves, but expert
+-- leans on them (deep_min) and leaves the fewest clues, while hard uses them sparingly (deep_max).
+-- floor is the fewest clues the generator will strip a puzzle down to.
+local SPEC = {
+    gentle = { tech = 1, floor = 50 },
+    easy   = { tech = 1, floor = 38 },
+    medium = { tech = 2, floor = 30 },
+    hard   = { tech = 3, floor = 26, deep_max = 2 },
+    expert = { tech = 3, floor = 24, deep_min = 3 },
+}
+Logic.LEVELS = { "gentle", "easy", "medium", "hard", "expert" }
+-- The hardest technique each tier needs, for tests and labels.
+Logic.TECH = {}
+for name, spec in pairs(SPEC) do Logic.TECH[name] = spec.tech end
 
-function Logic.levelName(level) return NAME_OF[level] end
+local NAME_OF = { "singles", "pairs", "advanced" }
+function Logic.levelName(tech) return NAME_OF[tech] end
 
--- Makes a puzzle of the given difficulty ("easy", "medium", "hard"). opts:
+-- Makes a puzzle of the given difficulty (a name from Logic.LEVELS). opts:
 --   random(n) -> 1..n (default math.random), yield() called often (for Thinker),
 --   stopped() -> true to give up (returns nil).
 -- Returns puzzle, solution, grade.
@@ -521,9 +536,10 @@ function Logic.generate(level, opts)
     opts = opts or {}
     local rand = opts.random or math.random
     local yield = opts.yield or function() end
-    local target = LEVEL_OF[level] or 1
-    local floor_clues = MIN_CLUES[level] or 0
-    for _attempt = 1, opts.attempts or 1000 do
+    local spec = SPEC[level] or SPEC.easy
+    local target = spec.tech
+    local floor_clues = spec.floor
+    for _attempt = 1, opts.attempts or 4000 do
         local solution = randomFull(rand)
         local puzzle = copy(solution)
         local clues = 81
@@ -538,8 +554,8 @@ function Logic.generate(level, opts)
             if clues - n >= floor_clues then
                 local vi, vj = puzzle[i], puzzle[j]
                 puzzle[i], puzzle[j] = 0, 0
-                -- Solving by logic alone already proves the solution is unique; the solver
-                -- count double-checks it.
+                -- Never remove a cell that would need a technique above this tier, so the
+                -- puzzle always solves by logic alone; the solver count double-checks it is unique.
                 if Logic.grade(puzzle, target).level <= target and Logic.countSolutions(puzzle, 2) == 1 then
                     clues = clues - n
                 else
@@ -548,8 +564,12 @@ function Logic.generate(level, opts)
                 yield()
             end
         end
+        -- Accept only a puzzle that truly sits in this tier: it needs the tier's top technique,
+        -- and, for hard and expert, uses the level-3 moves the right number of times.
         local g = Logic.grade(puzzle, target)
-        if g.level == target then
+        if g.level == target
+            and (not spec.deep_min or g.deep >= spec.deep_min)
+            and (not spec.deep_max or g.deep <= spec.deep_max) then
             g.clues = clues
             return puzzle, solution, g
         end

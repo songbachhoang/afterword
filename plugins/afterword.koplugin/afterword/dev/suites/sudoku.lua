@@ -1,6 +1,7 @@
 -- luacheck: no max line length
 -- Self-test: sudoku. A new easy puzzle, answers and pencil marks from the pad, a hint, check,
--- undo, page buttons, resume after closing, a medium puzzle's two-part hint, finishing, menu.
+-- undo, page buttons, resume after closing, a medium puzzle's two-part hint, finishing, menu,
+-- then the two tiers at the ends of the range: a roomy gentle puzzle and a lean expert one.
 local Logic = require("afterword/games/sudoku/logic")
 
 return function(T)
@@ -169,7 +170,28 @@ return function(T)
         function()
             T:check("hard puzzle needs harder techniques", Logic.grade(S().puzzle, 2).level == 4 and Logic.grade(S().puzzle).level == 3)
             T:check("hard puzzle has one solution", Logic.countSolutions(S().puzzle, 2) == 1)
+            T:check("the menu offers five difficulties", #Logic.LEVELS == 5, #Logic.LEVELS)
             T:shot("sudoku-hard")
+        end,
+        -- The gentle end: singles only, and plenty of clues to start from.
+        function() S():newGame("gentle") end,
+        { wait = ready, timeout = 60, label = "made a gentle puzzle" },
+        function()
+            local clues = 0
+            for i = 1, 81 do if S().puzzle[i] ~= 0 then clues = clues + 1 end end
+            T:check("gentle puzzle needs only singles", Logic.grade(S().puzzle).level == 1, Logic.grade(S().puzzle).level)
+            T:check("gentle puzzle is roomy (>= 46 clues)", clues >= 46, clues)
+            T:shot("sudoku-gentle")
+        end,
+        -- The expert end: it leans on the level-3 techniques.
+        function() S():newGame("expert") end,
+        { wait = ready, timeout = 120, label = "made an expert puzzle" },
+        function()
+            local g = Logic.grade(S().puzzle)
+            T:check("expert puzzle needs the advanced techniques", g.level == 3, g.level)
+            T:check("expert puzzle leans on them (>= 3 deep steps)", g.deep >= 3, g.deep)
+            T:check("expert puzzle has one solution", Logic.countSolutions(S().puzzle, 2) == 1)
+            T:shot("sudoku-expert")
         end,
     }
 end

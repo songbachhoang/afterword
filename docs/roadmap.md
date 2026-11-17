@@ -18,7 +18,7 @@ private until we decide to open it.
 | 1 | Thu Oct 29 | Chess: a 2,200 Elo engine on an e-reader | built |
 | 2 | Fri Oct 30 | Reading planner: deadlines and a wake-up nudge | built |
 | 3 | Sat Oct 31 | Dropbox inbox: the feature Kobo left out of the Libra 2 | built; test with real Dropbox |
-| 4 | Sun Nov 1 | Sudoku: tap a cell, pick numbers around the grid; one number = answer, several = pencil marks | built |
+| 4 | Sun Nov 1 | Sudoku: five difficulties, graded by technique; tap a cell, pick numbers; one = answer, several = pencil marks | built |
 | 5 | Mon Nov 2 | Cờ tướng with a learn mode ("I built the teacher I needed") | built |
 | 6 | Tue Nov 3 | Cờ caro with tap-to-zoom | built |
 | 7 | Wed Nov 4 | Cờ lật · Othello | built |

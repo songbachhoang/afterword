@@ -27,8 +27,10 @@ for k, v in ipairs(Logic.BOX_NAMES) do Logic.BOX_NAMES[k] = _(v) end
 
 local SANS = "noto/NotoSans-Regular.ttf"
 local SANS_BOLD = "noto/NotoSans-Bold.ttf"
-local LEVELS = { "easy", "medium", "hard" }
-local LEVEL_LABEL = { easy = _("easy"), medium = _("medium"), hard = _("hard") }
+local LEVELS = Logic.LEVELS      -- gentle, easy, medium, hard, expert
+local LEVEL_LABEL = {
+    gentle = _("gentle"), easy = _("easy"), medium = _("medium"), hard = _("hard"), expert = _("expert"),
+}
 local UNDO_LIMIT = 300        -- undo entries kept (each is a cell and its previous marks)
 
 local function formatDuration(s)
@@ -562,16 +564,16 @@ function SudokuScreen:onHint(id)
 end
 
 function SudokuScreen:openGameMenu()
-    local row = {}
+    -- One full-width row per difficulty: five squeezed into one row are too small to tap on
+    -- e-ink. The current level is marked with a filled dot.
+    local rows = {}
     for _i, level in ipairs(LEVELS) do
-        table.insert(row, { text = ((level == self.level) and "● " or "○ ") .. LEVEL_LABEL[level],
-            callback = function() self:newGame(level) end })
+        table.insert(rows, { { text = ((level == self.level) and "● " or "○ ") .. LEVEL_LABEL[level],
+            callback = function() self:newGame(level) end } })
     end
-    self:openMenu(_("New sudoku"), {
-        row,
-        { { text = _("Start this puzzle again"), callback = function() self:restart() end } },
-        { { text = _("Back to Afterword"), callback = function() self:onClose() end } },
-    })
+    table.insert(rows, { { text = _("Start this puzzle again"), callback = function() self:restart() end } })
+    table.insert(rows, { { text = _("Back to Afterword"), callback = function() self:onClose() end } })
+    self:openMenu(_("New sudoku"), rows)
 end
 
 return SudokuScreen
