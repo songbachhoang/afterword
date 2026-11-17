@@ -23,6 +23,21 @@ firmware first: Settings → Device information.
 without any error, and KOReader crashed on start with "module not found". Compare file
 counts or checksums after copying, or copy with `rsync -rc`.
 
+## Opening Afterword straight from the home screen
+
+By default Afterword lives inside KOReader (top menu → the wrench/Tools tab → More tools →
+**Afterword**). To skip the menus, a second NickelMenu entry launches KOReader straight into
+the hub. `scripts/install.sh` installs it automatically whenever NickelMenu is on the Kobo
+(it copies `device/nm/afterword` into `.adds/nm/`). The entry is:
+
+```
+menu_item :main :Afterword :cmd_spawn :quiet :exec env AFTERWORD_OPEN=1 /mnt/onboard/.adds/koreader/koreader.sh
+```
+
+`AFTERWORD_OPEN=1` is the only difference from the plain KOReader entry: the plugin reads it on
+startup and shows the hub once the screen has settled. The normal **KOReader** entry still opens
+to the file browser as before. Backing out of the hub leaves you in KOReader, not a dead end.
+
 ## Installing Afterword over Wi-Fi
 
 After the first USB install, updates can go over Wi-Fi through KOReader's SSH server.

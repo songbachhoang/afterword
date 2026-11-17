@@ -22,6 +22,13 @@ end
 function Afterword:init()
     self:onDispatcherRegisterActions()
     self.ui.menu:registerToMainMenu(self)
+    -- A launcher (the NickelMenu entry in docs/kobo-setup.md) can open straight into the hub
+    -- by setting AFTERWORD_OPEN before koreader.sh. init() runs for every view, so a class
+    -- flag keeps it to one hub; the short delay lets the UI settle before it appears.
+    if os.getenv("AFTERWORD_OPEN") and not Afterword.opened_from_launch then
+        Afterword.opened_from_launch = true
+        UIManager:scheduleIn(1.5, function() self:onAfterwordHub() end)
+    end
     -- Development only: AFTERWORD_AUTOTEST=<folder> runs the scripted self-test (afterword/dev/).
     if os.getenv("AFTERWORD_AUTOTEST") and not Afterword.autotest_started then
         Afterword.autotest_started = true

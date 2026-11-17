@@ -1,0 +1,4 @@
+# NickelMenu entry: open KOReader straight into the Afterword hub.
+# AFTERWORD_OPEN tells the plugin to show the hub on startup (see plugins/afterword.koplugin/main.lua).
+# scripts/install.sh copies this into .adds/nm/ when NickelMenu is present on the Kobo.
+menu_item :main :Afterword :cmd_spawn :quiet :exec env AFTERWORD_OPEN=1 /mnt/onboard/.adds/koreader/koreader.sh

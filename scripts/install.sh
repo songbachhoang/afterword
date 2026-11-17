@@ -92,4 +92,16 @@ if [ $bad -ne 0 ]; then
     echo "Some files did not copy correctly. Run the script again."
     exit 1
 fi
+
+# NickelMenu shortcuts (device/nm/*) let a Kobo home-screen entry open straight into Afterword.
+# Only installed when NickelMenu is already on the Kobo (.adds/nm exists); only our own files
+# are written, never anyone else's config.
+if [ -d device/nm ] && [ -d "$kobo/.adds/nm" ]; then
+    for f in device/nm/*; do
+        [ -f "$f" ] || continue
+        cp "$f" "$kobo/.adds/nm/$(basename "$f")"
+    done
+    sync
+    echo "NickelMenu shortcut installed (Afterword on the home-screen menu)."
+fi
 echo "All $count files verified. Eject the Kobo, then restart KOReader."
