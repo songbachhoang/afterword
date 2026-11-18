@@ -1,6 +1,6 @@
 -- Self-test: heads up. A language saved by an older version, the menu, a short round with
 -- buttons and taps, a round from one deck, a long phrase, landscape, stopping a round by
--- holding.
+-- its stop button.
 return function(T)
     local function S() return T.current end
     local function tapHit(kind, value)
@@ -98,7 +98,7 @@ return function(T)
             T:check("recent words remembered", #S().recent >= 10, #S().recent)
             T:shot("headsup-results-sports")
         end,
-        -- The longest phrase, then landscape, then hold to stop.
+        -- The longest phrase, then landscape, then the stop button.
         function() S():startRound{ seconds = 30, ready = 0.3 } end,
         { wait = playing, timeout = 5, label = "word showing" },
         function()
@@ -115,8 +115,11 @@ return function(T)
         function() S():onSetRotationMode(0) end,
         function()
             T:check("portrait again", S().m.W < S().m.H, S().m.W .. "x" .. S().m.H)
-            S():onHold()
-            T:check("hold stops the round", S().phase == "done" and S().round.reason == "stopped", S().round.reason)
+            T:shot("headsup-stop-button")
+            local r = S().stop_rect
+            T:check("stop button shown during a round", r ~= nil)
+            T:tap(r.x + math.floor(r.w / 2), r.y + math.floor(r.h / 2))
+            T:check("stop button ends the round", S().phase == "done" and S().round.reason == "stopped", S().round.reason)
             T:shot("headsup-stopped")
         end,
         function()

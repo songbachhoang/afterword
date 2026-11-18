@@ -47,6 +47,30 @@ local function thickLine(bb, x1, y1, x2, y2, w, color)
     end
 end
 
+-- X for the first player, O for the second, centred on a grid point. `clear` blanks the grid
+-- under the mark; `inverted` draws it white on black (the winning five).
+local function paintMark(bb, cx, cy, size, is_o, opts)
+    opts = opts or {}
+    local half = floor(size / 2)
+    local color = Kit.BLACK
+    if opts.inverted then
+        bb:paintRect(cx - half, cy - half, size, size, Kit.BLACK)
+        color = Kit.WHITE
+    elseif opts.clear then
+        bb:paintRect(cx - half, cy - half, size, size, Kit.WHITE)
+    end
+    local w = max(1, floor(size * 0.12 + 0.5))
+    local r = floor(size * 0.32)
+    if is_o then
+        bb:paintCircle(cx, cy, r + floor(w / 2), color, w)
+    else
+        thickLine(bb, cx - r, cy - r, cx + r, cy + r, w, color)
+        thickLine(bb, cx - r, cy + r, cx + r, cy - r, w, color)
+    end
+end
+
+local function markName(v) return (v == AI.WHITE) and "O" or "X" end
+
 local CaroScreen = BaseScreen:extend{
     name = "afterword_caro",
     app_title = "afterword · gomoku",
@@ -114,18 +138,18 @@ function CaroScreen:updateStatus()
         self.status = _("draw · the board is full")
     elseif g.winner then
         if self.human == "both" then
-            self.status = (g.winner == AI.BLACK) and _("black wins · five in a row") or _("white wins · five in a row")
+            self.status = (g.winner == AI.BLACK) and _("X wins · five in a row") or _("O wins · five in a row")
         else
             self.status = (g.winner == self:humanColor()) and _("you win · five in a row") or _("afterword wins · five in a row")
         end
     elseif self.thinker:busy() then
-        self.status = _("thinking…")
+        self.status = (g:toMove() == AI.BLACK) and _("X's turn · afterword is thinking…")
+            or _("O's turn · afterword is thinking…")
     elseif self.human == "both" then
-        self.status = (g:toMove() == AI.BLACK) and _("black to move") or _("white to move")
-    elseif self.zoom then
-        self.status = _("your move · tap a point")
+        self.status = (g:toMove() == AI.BLACK) and _("X's turn") or _("O's turn")
     else
-        self.status = _("your move · tap where to play")
+        local turn = (g:toMove() == AI.BLACK) and _("your turn · X") or _("your turn · O")
+        self.status = turn .. " · " .. (self.zoom and _("tap a point") or _("tap where to play"))
     end
 end
 
@@ -218,7 +242,7 @@ end
 
 function CaroScreen:mainTitle()
     if self.human == "both" then return _("two players") end
-    return (self.human == "b") and _("you play black") or _("you play white")
+    return (self.human == "b") and _("you play X") or _("you play O")
 end
 
 function CaroScreen:mainRight()
@@ -286,33 +310,15 @@ end
 function CaroScreen:paintStones(bb, b, c0, r0, n)
     local g = self.game
     local function shown(c, r) return c >= c0 and c < c0 + n and r >= r0 and r < r0 + n end
+    local win = {}
+    for _i, i in ipairs(g.winLine or {}) do win[i] = true end
+    local size = floor(b.cell * 0.84)
     for c = c0, c0 + n - 1 do
         for r = r0, r0 + n - 1 do
             local v = g:at(c, r)
-            if v ~= 0 then b:paintPiece(bb, c - c0, r - r0, { kind = "stone", white = v == AI.WHITE }) end
-        end
-    end
-    if g.winLine then
-        -- A light bar through the five, and a dot of the other colour on each stone.
-        local first, last
-        for _i, i in ipairs(g.winLine) do
-            local c, r = AI.coords(i)
-            if shown(c, r) then
-                first = first or { c, r }
-                last = { c, r }
-            end
-        end
-        if first then
-            local x1, y1 = b:center(first[1] - c0, first[2] - r0)
-            local x2, y2 = b:center(last[1] - c0, last[2] - r0)
-            thickLine(bb, x1, y1, x2, y2, max(3, floor(b.cell * 0.14)), Kit.MID)
-            for _i, i in ipairs(g.winLine) do
-                local c, r = AI.coords(i)
-                if shown(c, r) then
-                    local cx, cy = b:center(c - c0, r - r0)
-                    local white = g.board[i] == AI.WHITE
-                    bb:paintCircle(cx, cy, max(2, floor(b.cell * 0.17)), white and Kit.BLACK or Kit.WHITE)
-                end
+            if v ~= 0 then
+                local cx, cy = b:center(c - c0, r - r0)
+                paintMark(bb, cx, cy, size, v == AI.WHITE, { clear = true, inverted = win[AI.idx(c, r)] })
             end
         end
     end
@@ -336,7 +342,6 @@ function CaroScreen:paintIdle(bb)
         bb:paintRect(mp.x + half, mp.y + k * cell + half, (N - 1) * cell + 1, 1, Kit.MID)
         bb:paintRect(mp.x + k * cell + half, mp.y + half, 1, (N - 1) * cell + 1, Kit.MID)
     end
-    local rad = max(1, floor(cell * 0.45))
     local win = {}
     for _i, i in ipairs(g.winLine or {}) do win[i] = true end
     for i = 1, N * N do
@@ -344,13 +349,7 @@ function CaroScreen:paintIdle(bb)
         if v ~= 0 then
             local c, r = AI.coords(i)
             local cx, cy = mp.x + c * cell + half, mp.y + (N - 1 - r) * cell + half
-            if v == AI.BLACK then
-                bb:paintCircle(cx, cy, rad, Kit.BLACK)
-            else
-                bb:paintCircle(cx, cy, rad, Kit.WHITE)
-                bb:paintCircle(cx, cy, rad, Kit.BLACK, 1)
-            end
-            if win[i] then bb:paintCircle(cx, cy, max(1, floor(rad / 2)), (v == AI.BLACK) and Kit.WHITE or Kit.BLACK) end
+            paintMark(bb, cx, cy, cell, v == AI.WHITE, { clear = true, inverted = win[i] })
         end
     end
     local last = self:lastMove()
@@ -370,17 +369,35 @@ function CaroScreen:paintIdle(bb)
     local t = self.map_text
     local f, lh = m.f_small, m.small_h + m.pad
     local lines = {}
+    -- Whose turn, as a big mark: the first thing to see beside the board.
+    local big = 2 * m.small_h + m.pad
+    local turn_v, turn_text
+    if g.winner and g.winner ~= 0 then
+        turn_v, turn_text = g.winner, _("wins")
+    elseif not g.winner then
+        turn_v = g:toMove()
+        if self.human == "both" then
+            turn_text = _("to play")
+        else
+            turn_text = (turn_v == self:humanColor()) and _("your turn") or _("afterword's turn")
+        end
+    end
+    if turn_v then
+        paintMark(bb, t.x + floor(big / 2), t.y + floor(big / 2), big, turn_v == AI.WHITE, { inverted = true })
+        Kit.drawText(bb, t.x + big + m.pad, t.y + floor((big - m.body_h) / 2), m.f_body, turn_text, Kit.BLACK,
+            t.w - big - m.pad)
+    end
     if self.human == "both" then
-        table.insert(lines, _("black starts · two players"))
+        table.insert(lines, _("X starts · two players"))
     elseif self.human == "b" then
-        table.insert(lines, _("you: black · afterword: white"))
+        table.insert(lines, _("you: X · afterword: O"))
     else
-        table.insert(lines, _("afterword: black · you: white"))
+        table.insert(lines, _("afterword: X · you: O"))
     end
     if last then
         local who
         if self.human == "both" then
-            who = (g.board[last] == AI.BLACK) and _("black") or _("white")
+            who = markName(g.board[last])
         else
             who = (g.board[last] == self:humanColor()) and _("you") or "afterword"
         end
@@ -393,7 +410,7 @@ function CaroScreen:paintIdle(bb)
     if not g.winner then
         table.insert(lines, self.zoom and _("tap the map to look elsewhere") or _("tap the board to zoom in"))
     end
-    local y = t.y
+    local y = t.y + (turn_v and (big + m.pad) or 0)
     for _i, line in ipairs(lines) do
         if y + m.small_h > t.y + t.h then break end
         Kit.drawText(bb, t.x, y, f, line, Kit.BLACK, t.w)

@@ -275,12 +275,32 @@ end
 function HeadsUp:paintLabel(bb, text)
     local m = self.m
     local w = Kit.textWidth(m.f_small, text)
-    Kit.drawText(bb, math.max(m.margin, math.floor((m.W - w) / 2)), m.margin, m.f_small, text, Kit.BLACK, m.W - 2 * m.margin)
+    -- Kept clear of the stop button on the right.
+    local stop_w = self.stop_rect and self.stop_rect.w or 0
+    local maxw = m.W - 2 * m.margin - 2 * stop_w
+    Kit.drawText(bb, math.max(m.margin + stop_w, math.floor((m.W - math.min(w, maxw)) / 2)), m.margin, m.f_small, text,
+        Kit.BLACK, maxw)
+end
+
+-- The stop button in the top-right corner of the round screens: a way out without a Back
+-- button (the Libra 2 has none).
+function HeadsUp:paintStop(bb)
+    local m = self.m
+    local label = "✕ " .. _("stop")
+    local w = math.max(m.tap, Kit.textWidth(m.f_small, label) + 2 * m.pad)
+    local h = math.max(m.mm(7), m.small_h + m.pad)
+    local r = Geom:new{ x = m.W - m.margin - w, y = math.floor(m.margin / 2), w = w, h = h }
+    bb:paintBorder(r.x, r.y, r.w, r.h, m.bw, Kit.BLACK)
+    Kit.drawText(bb, r.x + math.floor((w - Kit.textWidth(m.f_small, label)) / 2), r.y + math.floor((h - m.small_h) / 2),
+        m.f_small, label, Kit.BLACK)
+    -- The tap zone reaches the screen corner and is at least 9 mm square.
+    self.stop_rect = Geom:new{ x = r.x - m.pad, y = 0, w = m.W - r.x + m.pad, h = math.max(m.tap, r.y + r.h + m.pad) }
 end
 
 function HeadsUp:paintStage(bb)
     local m = self.m
     bb:paintRect(0, 0, m.W, m.H, Kit.WHITE)
+    self:paintStop(bb)
     local band = 2 * m.margin + m.small_h      -- the label's band, mirrored at the bottom
     local area = Geom:new{ x = 2 * m.margin, y = band, w = m.W - 4 * m.margin, h = m.H - 2 * band }
     if self.phase == "play" then
@@ -301,7 +321,7 @@ function HeadsUp:paintStage(bb)
         _("page forward = correct"),
         _("page back = pass"),
         _("or tap: bottom half correct · top half pass"),
-        _("hold anywhere to stop"),
+        _("✕ stop (top right) or hold anywhere to end"),
     }
     local tf = Kit.face(REGULAR, math.max(m.mm(3.4), m.short * 0.04))
     local th = Kit.lineHeight(tf)
@@ -493,6 +513,9 @@ end
 -- Input
 ---------------------------------------------------------------------------
 function HeadsUp:onTap(arg, ges)
+    if (self.phase == "play" or self.phase == "ready") and self.stop_rect and ges.pos:intersectWith(self.stop_rect) then
+        return self:onHold()
+    end
     if self.phase == "play" then
         self:answer(ges.pos.y >= math.floor(self.m.H / 2))
         return true

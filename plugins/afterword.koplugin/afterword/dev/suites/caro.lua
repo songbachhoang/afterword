@@ -141,7 +141,7 @@ return function(T)
             T:check("no blocked fives: the map says why", S().note ~= nil, tostring(S().note))
             S():zoomAt(6, 7)    -- d8 to j8: the five and both blocking stones
             S():refresh("status")
-            T:shot("caro-chan-hai-dau")
+            T:shot("caro-no-blocked-fives")
         end,
         function()
             S().rule_block2 = false
