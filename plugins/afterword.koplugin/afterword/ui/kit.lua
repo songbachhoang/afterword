@@ -220,13 +220,12 @@ function Kit.paintHint(bb, m, r, badge, items)
     return zones
 end
 
--- Lowercase and strip Vietnamese accents, so "co tuong" finds "Cờ tướng" and people can
--- type without accents on the on-screen keyboard.
+-- Lowercase and strip accents, so "cafe" finds "Café" and people can type without
+-- accents on the on-screen keyboard.
 local FOLD = {}
 for base, letters in pairs({
-    a = "àáạảãâầấậẩẫăằắặẳẵÀÁẠẢÃÂẦẤẬẨẪĂẰẮẶẲẴ", e = "èéẹẻẽêềếệểễÈÉẸẺẼÊỀẾỆỂỄ",
-    i = "ìíịỉĩÌÍỊỈĨ", o = "òóọỏõôồốộổỗơờớợởỡÒÓỌỎÕÔỒỐỘỔỖƠỜỚỢỞỠ",
-    u = "ùúụủũưừứựửữÙÚỤỦŨƯỪỨỰỬỮ", y = "ỳýỵỷỹỲÝỴỶỸ", d = "đĐ",
+    a = "àáâãäåÀÁÂÃÄÅ", c = "çÇ", e = "èéêëÈÉÊË", i = "ìíîïÌÍÎÏ", n = "ñÑ",
+    o = "òóôõöøÒÓÔÕÖØ", u = "ùúûüÙÚÛÜ", y = "ýÿÝ",
 }) do
     for ch in letters:gmatch("[%z\1-\127\194-\244][\128-\191]*") do FOLD[ch] = base end
 end

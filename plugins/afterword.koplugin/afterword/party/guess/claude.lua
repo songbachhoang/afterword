@@ -20,11 +20,6 @@ Claude.MAX_TOKENS = 3000
 Claude.CARDS = 10
 Claude.CLUES = 5
 
-local LANGS = {
-    en = "English",
-    vi = "Vietnamese (tiếng Việt, with correct diacritics)",
-}
-
 local function trim(s)
     return (tostring(s or ""):gsub("^%s+", ""):gsub("%s+$", ""))
 end
@@ -47,11 +42,12 @@ function Claude.cleanTopic(topic)
     return cut(trim((tostring(topic or "")):gsub("[%c]", " ")), 200)
 end
 
-function Claude.prompt(topic, lang)
+-- Decks are written in English, whatever language the topic is typed in.
+function Claude.prompt(topic)
     return table.concat({
         'Write a deck of ' .. Claude.CARDS .. ' cards for "Guess the link", a party game where teams guess aloud.',
         "Topic: " .. Claude.cleanTopic(topic),
-        "Language: write every answer and clue in " .. (LANGS[lang] or LANGS.en) .. ".",
+        "Language: write every answer and clue in English.",
         "",
         "Each card has a hidden answer (a person, thing, place, number, or the link that several things share) "
             .. "and exactly " .. Claude.CLUES .. " clues that lead to it.",
@@ -65,14 +61,14 @@ function Claude.prompt(topic, lang)
     }, "\n")
 end
 
--- The HTTP request for a deck about `topic` in `lang` ("en" or "vi").
-function Claude.request(key, topic, lang, json)
+-- The HTTP request for a deck about `topic`.
+function Claude.request(key, topic, json)
     local body = json.encode({
         model = Claude.MODEL,
         max_tokens = Claude.MAX_TOKENS,
         stream = true,
         thinking = { type = "disabled" },
-        messages = { { role = "user", content = Claude.prompt(topic, lang) } },
+        messages = { { role = "user", content = Claude.prompt(topic) } },
     })
     return {
         method = "POST",
@@ -225,10 +221,10 @@ end
 
 -- Returns cards, dropped on success; or nil, code, detail. Codes: "no_key", "bad_key",
 -- "busy", "network", "refused", "no_cards", "rejected" (detail has the API's message).
-function Claude:generate(topic, lang)
+function Claude:generate(topic)
     local key = trim(self.key)
     if key == "" then return nil, "no_key" end
-    local status, body = self.transport(Claude.request(key, topic, lang, self.json))
+    local status, body = self.transport(Claude.request(key, topic, self.json))
     if type(status) ~= "number" then return nil, "network", body end
     if status ~= 200 then
         local message, etype = apiMessage(self.json, body)

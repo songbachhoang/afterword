@@ -17,12 +17,39 @@ function Game.key(entry)
     return entry.deck .. "|" .. entry.text
 end
 
--- Every word of the chosen decks: list of { text, deck, title }.
--- decks: list from afterword/party/headsup/decks; chosen: set of deck ids; lang: "en", "vi" or "both".
+Game.DEFAULT_LANG = "en"
+
+-- The language to play in, from a saved setting: the saved one if some deck is in it,
+-- otherwise English (older versions could save "vi" or "both", which no deck uses now).
+function Game.language(saved, decks)
+    for _i, d in ipairs(decks) do
+        if d.lang == saved then return saved end
+    end
+    return Game.DEFAULT_LANG
+end
+
+-- The set of chosen deck ids from a saved list (nil: never saved, so every deck). A saved
+-- list that picks no deck in `lang` (say, only decks an older version had) picks them all.
+function Game.chosen(decks, saved, lang)
+    local set, any = {}, false
+    for _i, id in ipairs(saved or {}) do set[id] = true end
+    for _i, d in ipairs(decks) do
+        if d.lang == lang and set[d.id] then any = true end
+    end
+    if saved == nil or not any then
+        for _i, d in ipairs(decks) do
+            if d.lang == lang then set[d.id] = true end
+        end
+    end
+    return set
+end
+
+-- Every word of the chosen decks in `lang`: list of { text, deck, title }.
+-- decks: list from afterword/party/headsup/decks; chosen: set of deck ids.
 function Game.pool(decks, chosen, lang)
     local out = {}
     for _i, d in ipairs(decks) do
-        if chosen[d.id] and (lang == "both" or d.lang == lang) then
+        if chosen[d.id] and d.lang == lang then
             for _j, w in ipairs(d.words) do
                 table.insert(out, { text = w, deck = d.id, title = d.title })
             end

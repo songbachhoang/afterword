@@ -1,7 +1,7 @@
 # Afterword for KOReader
 
-Games and reading tools for e-ink: a reading planner with a Dropbox inbox, chess, cờ tướng,
-sudoku, caro, Othello, Hold'em and party games. Screens are laid out like television (tv):
+Games and reading tools for e-ink: a reading planner with a Dropbox inbox, chess, xiangqi,
+sudoku, gomoku, Othello, Hold'em and party games. Screens are laid out like television (tv):
 a `>` prompt, a main panel, a results panel and one hint bar.
 
 ## Install on a Kobo

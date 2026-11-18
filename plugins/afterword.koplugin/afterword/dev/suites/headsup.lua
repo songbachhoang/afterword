@@ -1,5 +1,6 @@
--- Self-test: heads up. Menu, a short English round with buttons and taps, a Vietnamese
--- round, a long phrase, landscape, stopping a round by holding.
+-- Self-test: heads up. A language saved by an older version, the menu, a short round with
+-- buttons and taps, a round from one deck, a long phrase, landscape, stopping a round by
+-- holding.
 return function(T)
     local function S() return T.current end
     local function tapHit(kind, value)
@@ -14,14 +15,24 @@ return function(T)
     local function playing() return S().phase == "play" end
     local function done() return S().phase == "done" end
     return {
-        function() T:open("headsup") end,
+        -- Older versions could save "vi"; it must open in English with no language row.
+        function()
+            local store = require("afterword/store").open("headsup")
+            store:saveSetting("lang", "vi")
+            store:flush()
+            T:open("headsup")
+        end,
         function()
             T:check("opens on the menu", S().phase == "menu", S().phase)
+            T:check("a saved \"vi\" falls back to English", S().lang == "en", S().lang)
+            local lang_row = false
+            for _i, h in ipairs(S().hits or {}) do if h.kind == "lang" then lang_row = true end end
+            T:check("no language row on the menu", not lang_row)
+            T:check("decks to play", #S():pool() > 0, #S():pool())
             T:shot("headsup-menu")
         end,
-        -- Taps on the menu: language, round length, a deck off and on again.
+        -- Taps on the menu: round length, a deck off and on again.
         function()
-            tapHit("lang", "en")
             tapHit("seconds", 90)
             T:check("round length by tap", S().seconds == 90, S().seconds)
             local before = #S():pool()
@@ -36,8 +47,8 @@ return function(T)
         { wait = playing, timeout = 5, label = "word showing" },
         function()
             local e = S().round:current()
-            T:check("an English word shows", e ~= nil and S().lang == "en", e and e.text)
-            T:shot("headsup-word-en")
+            T:check("a word shows", e ~= nil, e and e.text)
+            T:shot("headsup-word")
         end,
         function()
             local first = S().round:current().text
@@ -58,26 +69,24 @@ return function(T)
             T:check("saved in history", #S().history == 1 and S().history[1].score == 2, #S().history)
             S():onPageFwd()   -- too soon after the round: ignored
             T:check("page right after the round doesn't restart", S().phase == "done", S().phase)
-            T:shot("headsup-results-en")
+            T:shot("headsup-results")
         end,
-        -- Vietnamese round.
+        -- A round from the sports deck only.
         function() S():toMenu() end,
         function()
-            tapHit("lang", "vi")
-            T:check("Vietnamese decks only", S():shownDecks()[1].lang == "vi", S():shownDecks()[1].id)
-            T:shot("headsup-menu-vi")
+            for _i, d in ipairs(S():shownDecks()) do
+                if S().chosen[d.id] ~= (d.id == "sports") then tapHit("deck", d.id) end
+            end
+            T:check("sports deck only", #S():pool() > 0 and S():roundLabel() == "Sports", S():roundLabel())
+            T:shot("headsup-menu-one-deck")
         end,
         function() S():startRound{ seconds = 4, ready = 2 } end,
         function() T:shot("headsup-ready") end,
         { wait = playing, timeout = 5, label = "word showing" },
         function()
             local e = S().round:current()
-            local vi = false
-            for _i, d in ipairs(require("afterword/party/headsup/decks")) do
-                if d.id == e.deck then vi = d.lang == "vi" end
-            end
-            T:check("a Vietnamese word shows", vi, e.text)
-            T:shot("headsup-word-vi")
+            T:check("a sports word shows", e.deck == "sports", e.text)
+            T:shot("headsup-word-sports")
         end,
         function()
             for _i = 1, 5 do S():onPageFwd() end
@@ -85,16 +94,16 @@ return function(T)
         end,
         { wait = done, timeout = 15, label = "round ended on time" },
         function()
-            T:check("Vietnamese score 5", S().round:score() == 5, S().round:score())
+            T:check("sports score 5", S().round:score() == 5, S().round:score())
             T:check("recent words remembered", #S().recent >= 10, #S().recent)
-            T:shot("headsup-results-vi")
+            T:shot("headsup-results-sports")
         end,
         -- The longest phrase, then landscape, then hold to stop.
         function() S():startRound{ seconds = 30, ready = 0.3 } end,
         { wait = playing, timeout = 5, label = "word showing" },
         function()
             local r = S().round
-            r.order[r.pos] = { text = "Phố đi bộ Nguyễn Huệ", deck = "diadanh", title = "Địa danh" }
+            r.order[r.pos] = { text = "The Very Hungry Caterpillar", deck = "books", title = "Books & reading" }
             S():refreshStage()
         end,
         function() T:shot("headsup-long-phrase") end,
@@ -118,8 +127,10 @@ return function(T)
             T:shot("headsup-menu-history")
         end,
         function()
-            tapHit("lang", "both")
-            T:shot("headsup-menu-both")
+            for _i, d in ipairs(S():shownDecks()) do
+                if not S().chosen[d.id] then tapHit("deck", d.id) end
+            end
+            T:shot("headsup-menu-all")
             local start
             for _i, h in ipairs(S().hits) do if h.kind == "start" then start = h.rect end end
             T:check("start button inside the panel with every deck shown",

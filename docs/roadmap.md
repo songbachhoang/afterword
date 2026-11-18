@@ -19,9 +19,9 @@ private until we decide to open it.
 | 2 | Fri Oct 30 | Reading planner: deadlines and a wake-up nudge | built |
 | 3 | Sat Oct 31 | Dropbox inbox: the feature Kobo left out of the Libra 2 | built; test with real Dropbox |
 | 4 | Sun Nov 1 | Sudoku: five difficulties, graded by technique; tap a cell, pick numbers; one = answer, several = pencil marks | built |
-| 5 | Mon Nov 2 | Cờ tướng with a learn mode ("I built the teacher I needed") | built |
-| 6 | Tue Nov 3 | Cờ caro with tap-to-zoom | built |
-| 7 | Wed Nov 4 | Cờ lật · Othello | built |
+| 5 | Mon Nov 2 | Xiangqi (Chinese chess) with a learn mode ("I built the teacher I needed") | built |
+| 6 | Tue Nov 3 | Gomoku with tap-to-zoom | built |
+| 7 | Wed Nov 4 | Othello | built |
 | 8 | Thu Nov 5 | Heads up: Kobo on your forehead, page buttons for correct / pass | built |
 | 9 | Fri Nov 6 | Guess the link: clue decks, and new decks written by Claude | built |
 | 10 | Sat Nov 7 | Texas Hold'em vs three bot personalities | built |
@@ -52,6 +52,6 @@ private until we decide to open it.
 - API keys and tokens sit unencrypted on the device: use limited, revocable ones.
 
 ## Later
-Ask Claude while reading, Tiến lên, cờ úp, cờ gánh, Go, solitaire, smart home, morning brief;
+Ask Claude while reading, Jieqi (hidden-piece xiangqi), Go, solitaire, smart home, morning brief;
 reading tools: vocabulary flashcards, highlights → Notion, importing Kobo reading positions,
 a Sunday review, a reading dashboard.

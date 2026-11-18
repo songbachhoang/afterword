@@ -7,8 +7,8 @@ Kobo and project docs, and GitHub. The changes are listed at the end.
 ## 1. Goal
 Build native, offline apps for a Kobo e-reader as KOReader plugins:
 1. A vocabulary flashcard trainer (French first) fed by words looked up while reading.
-2. A games hub. Cờ tướng (Xiangqi) is the one game with no existing KOReader plugin,
-   so build it first. For sudoku, chess and caro (gomoku), try the existing plugins
+2. A games hub. Xiangqi (Chinese chess) is the one game with no existing KOReader plugin,
+   so build it first. For sudoku, chess and gomoku, try the existing plugins
    first and build only if they fall short (section 8).
 
 The priority is apps that are fun, safe and used daily. Keep the scope small: ship one plugin fully before starting the next.
@@ -146,10 +146,8 @@ Its data is in `settings/vocabulary_builder.sqlite3`.
   Look each word up at import and store the definition on the card, so reviews never wait
   on a lookup. Offer a re-lookup on demand.
   Both dictionaries below are in KOReader's built-in dictionary download menu:
-  - French-Vietnamese dictionary, Open Vietnamese Dictionary Project: 47,454 entries.
-  - Wiktionary Tiếng Pháp-Tiếng Việt: 50,429 entries; GPLv3+ and CC BY-SA 4.0.
-  - Fallback: French→English, also in that menu (FreeDict and Wiktionary).
-  Personal use is fine under both licenses. Check OVDP's license before redistributing anything.
+  - French→English: FreeDict and Wiktionary, both in KOReader's dictionary download menu.
+  Check each dictionary's license before redistributing anything.
 - Session screen at the end: cards reviewed, due tomorrow, current streak.
 
 ### Storage
@@ -167,7 +165,7 @@ Its data is in `settings/vocabulary_builder.sqlite3`.
 
 ## 8. Plugin 2 — Games hub
 
-### Cờ tướng (first game)
+### Xiangqi (first game)
 - Board: 9×10 grid, pieces sit on the intersections, with the river and both palaces drawn.
   In portrait the point spacing is ≈ 1264 / 9.5 ≈ 133 px ≈ 11 mm, above the 9 mm minimum.
 - Full rules:
@@ -188,11 +186,9 @@ Its data is in `settings/vocabulary_builder.sqlite3`.
   - Chinese characters. Red and black use different characters, which also helps tell
     the sides apart in grayscale:
     red 帥 仕 相 俥 傌 炮 兵, black 將 士 象 車 馬 砲 卒.
-  - Vietnamese letters. **Decide in session one** between two sets:
-    - v1's letters: T (Tướng), S (Sĩ), V (Tượng/Voi), M (Mã), X (Xe), P (Pháo), C (Chốt).
-    - What is believed to be the common Vietnamese notation: Tg (Tướng), S (Sĩ),
-      T (Tượng), M (Mã), X (Xe), P (Pháo), B (Binh/Tốt). This was not confirmed by a source.
-    The two sets use T for different pieces, so pick one and don't mix them.
+  - Letters, using the World Xiangqi Federation (WXF) set: K (general), A (advisor),
+    E (elephant), H (horse), R (chariot), C (cannon), P (soldier). Moves are written in WXF
+    notation too.
   - KOReader bundles Noto Sans CJK SC as its CJK fallback font (confirmed in the source).
     **Verify** that the characters render well at piece size on the device. Letters are the fallback.
 - Telling the sides apart in grayscale: red = white disc with a thick black ring;
@@ -238,7 +234,7 @@ A fork of GPL-3 code stays GPL-3, which is fine for personal use.
 - A 15×15 board gives cells of ≈ 84 px ≈ 7.1 mm, below the 9 mm minimum in either
   orientation. So the page-button cursor is required (not optional), or tapping
   zooms in on a region first.
-- Optional setting: the Vietnamese rule that a five blocked at both ends doesn't win (chặn hai đầu).
+- Optional setting: no blocked fives (a five blocked at both ends doesn't win; the Caro rule).
 
 ## 9. Out of scope (for now)
 - Calendar sync. Kobo cannot send notifications and the phone does this better.
@@ -264,9 +260,9 @@ Answered since v1:
 ## Changes from v1
 - Firmware must be 4.x: NickelMenu does not support 5.x/6.0. The Clara BW fallback now
   depends on its firmware.
-- Games hub: cờ tướng is the only game with no existing plugin. Sudoku, chess and caro
+- Games hub: xiangqi is the only game with no existing plugin. Sudoku, chess and gomoku
   now try existing plugins first.
-- Caro: the 15×15 board breaks the 9 mm rule, so cursor input is required.
+- Gomoku: the 15×15 board breaks the 9 mm rule, so cursor input is required.
 - Flashcards: My Words must be on, and `WordList` may update late. Context sentences
   only exist for highlighted passages.
 - The dictionary question is answered: two French→Vietnamese StarDict dictionaries are
@@ -278,7 +274,7 @@ Answered since v1:
 - Database copy includes the `-wal`/`-shm` files. Nickel is closed while KOReader runs.
 - SSH: key-based login, menu location, `scp -O` fallback.
 - Plugin details: `is_doc_only = false`, `sorting_hint = "more_tools"`.
-- Cờ tướng: draw on threefold repetition, perft tests, iterative deepening with
+- Xiangqi: draw on threefold repetition, perft tests, iterative deepening with
   best-so-far at the time cap, different Chinese characters for red and black,
-  letter set to decide.
+  WXF letters.
 - Sudoku difficulty is set by solving technique, not just the number of given cells.

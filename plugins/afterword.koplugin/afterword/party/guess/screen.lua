@@ -21,8 +21,7 @@ local Game = require("afterword/party/guess/game")
 
 local SANS = "noto/NotoSans-Regular.ttf"
 local SANS_BOLD = "noto/NotoSans-Bold.ttf"
-local DEFAULT_TEAMS = { "Rồng", "Phượng" }
-local LANG_NAME = { en = "English", vi = "Tiếng Việt" }
+local DEFAULT_TEAMS = { "Dragons", "Tigers" }
 
 local ERRORS = {
     no_key = _("Add your Claude API key first: menu → Claude API key."),
@@ -110,6 +109,8 @@ function GuessScreen:setup()
     self.team_names = self.store:readSetting("teams") or { unpack(DEFAULT_TEAMS) }
     self.custom = self.store:readSetting("decks") or {}
     self.deck_id = self.store:readSetting("deck_id") or Decks[1].id
+    -- A deck saved by an older version may be gone (or deleted): start on the first one.
+    self.deck_id = self:deck().id
     self.game = Game.restore(self.store:readSetting("game"))
     local s = self.m.short
     self.big = {}
@@ -265,7 +266,7 @@ function GuessScreen:paintSetup(bb, r)
     y = drawLines(bb, f_title, wrap(f_title, d.title, r.w), r.x, y, r.w, Kit.lineHeight(f_title))
     local src = d.source == "claude" and _("written by Claude") or _("built in")
     local each = math.floor(#d.cards / #self.team_names)
-    local info = T(_("%1 cards · %2 · %3 · %4 each"), #d.cards, LANG_NAME[d.lang] or d.lang, src, each)
+    local info = T(_("%1 cards · %2 · %3 each"), #d.cards, src, each)
     local lh = Kit.lineHeight(self.f_text)
     y = drawLines(bb, self.f_text, wrap(self.f_text, info, r.w), r.x, y, r.w, lh) + 2 * m.pad
     bb:paintRect(r.x, y, r.w, m.bw, Kit.BLACK)
@@ -635,16 +636,11 @@ function GuessScreen:newDeck()
         self:askKey(function() self:newDeck() end)
         return
     end
-    self:askText(_("New deck from Claude: what topic?"), _("90s Vietnamese pop · our family's favourite foods"),
-        _("Next"), function(topic)
+    self:askText(_("New deck from Claude: what topic?"), _("90s pop · our family's favourite foods"),
+        _("Write deck"), function(topic)
             topic = Claude.cleanTopic(topic)
             if topic == "" then return end
-            local function go(lang)
-                return { text = LANG_NAME[lang], callback = function()
-                    NetworkMgr:runWhenOnline(function() self:generateDeck(topic, lang) end)
-                end }
-            end
-            self:openMenu(_("Write the cards in"), { { go("en"), go("vi") } })
+            NetworkMgr:runWhenOnline(function() self:generateDeck(topic) end)
         end)
 end
 
@@ -658,11 +654,11 @@ end
 
 -- Asks Claude for a deck, blocking with a message on screen. Returns the new deck, or nil
 -- and an error code.
-function GuessScreen:generateDeck(topic, lang)
+function GuessScreen:generateDeck(topic)
     local busy = InfoMessage:new{ text = T(_("Writing your deck about “%1”…\nThis takes about half a minute."), topic) }
     UIManager:show(busy)
     UIManager:forceRePaint()
-    local ok, cards, code, detail = pcall(function() return self:claudeClient():generate(topic, lang) end)
+    local ok, cards, code, detail = pcall(function() return self:claudeClient():generate(topic) end)
     UIManager:close(busy)
     if not ok then
         cards, code, detail = nil, "rejected", tostring(cards)
@@ -675,7 +671,7 @@ function GuessScreen:generateDeck(topic, lang)
         UIManager:show(InfoMessage:new{ text = text })
         return nil, code
     end
-    local deck = { id = "claude-" .. os.time() .. "-" .. #self.custom, title = short(topic, 60), lang = lang,
+    local deck = { id = "claude-" .. os.time() .. "-" .. #self.custom, title = short(topic, 60), lang = "en",
                    source = "claude", created = os.time(), cards = cards }
     table.insert(self.custom, deck)
     self.deck_id = deck.id

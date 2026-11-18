@@ -182,7 +182,7 @@ function Hub:onPageIdle(dir)
 end
 
 function Hub:onPrompt()
-    self:askText(_("Search Afterword"), _("chess · cờ · poker · calendar"), _("Search"), function(q)
+    self:askText(_("Search Afterword"), _("chess · sudoku · poker · calendar"), _("Search"), function(q)
         self.filter = (q or ""):gsub("^%s+", ""):gsub("%s+$", "")
         self:rebuild()
         self:refresh("status")

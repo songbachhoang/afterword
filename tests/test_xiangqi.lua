@@ -1,4 +1,4 @@
--- Cờ tướng (Xiangqi) engine checks: perft node counts, the rules a beginner trips over,
+-- Xiangqi engine checks: perft node counts, the rules a beginner trips over,
 -- notation, draws, and a make/unmake consistency check.
 -- Usage: luajit tests/test_xiangqi.lua   (prints "xiangqi: ok", exits 1 on any failure)
 --
@@ -142,28 +142,54 @@ E.set_fen("4k4/4a4/9/9/9/9/9/9/4A4/2B1K4 w - - 0 1")
 check("insufficient material", E.status() == "insufficient", E.status())
 
 ---------------------------------------------------------------------------
--- Vietnamese notation
+-- WXF notation: letter, start file (1-9 from the mover's right), + forward / - back /
+-- = sideways, then points moved (straight) or file reached (sideways, and A E H).
 ---------------------------------------------------------------------------
 local function nota(fen, move, want)
     E.set_fen(fen)
     local got = E.notation(move)
     check("notation " .. move, got == want, "got " .. got .. ", want " .. want)
 end
-nota(E.STARTPOS, "h3e3", "P2-5")
-nota(E.STARTPOS, "b1c3", "M8.7")
-nota(E.STARTPOS, "a1a2", "X9.1")
-nota(E.STARTPOS, "g4g5", "B3.1")
-nota(E.STARTPOS, "c1e3", "T7.5")
-nota(E.STARTPOS, "f1e2", "S4.5")
-nota(E.STARTPOS, "e1e2", "Tg5.1")
+-- Red from the start: red's right is the i-file, so i = 1 ... a = 9.
+nota(E.STARTPOS, "h3e3", "C2=5")      -- sideways: cannon from file 2 to file 5
+nota(E.STARTPOS, "b1c3", "H8+7")      -- horse: file reached, not points
+nota(E.STARTPOS, "a1a2", "R9+1")      -- straight advance: one point
+nota(E.STARTPOS, "a1a3", "R9+2")
+nota(E.STARTPOS, "g4g5", "P3+1")
+nota(E.STARTPOS, "c1e3", "E7+5")      -- elephant: file reached
+nota(E.STARTPOS, "f1e2", "A4+5")      -- advisor: file reached
+nota(E.STARTPOS, "e1e2", "K5+1")
+nota(E.STARTPOS, "b3b10", "C8+7")     -- cannon capture straight up the file: 7 points
+-- Black from the start: black's right is the a-file, so a = 1 ... i = 9.
 local black = "rnbakabnr/9/1c5c1/p1p1p1p1p/9/9/P1P1P1P1P/1C5C1/9/RNBAKABNR b - - 0 1"
-nota(black, "h10g8", "M8.7")
-nota(black, "b8e8", "P2-5")
-nota(black, "i10i9", "X9.1")
--- Two chariots on one file: front and back.
-nota("3k5/9/9/9/9/R8/9/R8/9/4K4 w - - 0 1", "a5a6", "Xt.1")
-nota("3k5/9/9/9/9/R8/9/R8/9/4K4 w - - 0 1", "a3a2", "Xs/1")
-nota("3k5/9/9/9/9/R8/9/R8/9/4K4 w - - 0 1", "a3b3", "Xs-8")
+nota(black, "h10g8", "H8+7")
+nota(black, "b8e8", "C2=5")
+nota(black, "i10i9", "R9+1")
+-- Retreats.
+nota("9/9/9/9/9/9/9/9/4A4/9 w - - 0 1", "e2d1", "A5-6")
+nota("9/9/9/9/9/2B6/9/9/9/9 w - - 0 1", "c5a3", "E7-9")
+nota("9/9/9/9/9/4N4/9/9/9/9 w - - 0 1", "e5d3", "H5-6")
+nota("9/9/9/9/9/9/9/5K3/9/9 w - - 0 1", "f3f2", "K4-1")
+-- Two chariots on one file (a5 front, a3 rear): "+" or "-" before the letter replaces the file.
+local twoR = "3k5/9/9/9/9/R8/9/R8/9/4K4 w - - 0 1"
+nota(twoR, "a5a6", "+R+1")
+nota(twoR, "a5f5", "+R=4")
+nota(twoR, "a3a2", "-R-1")
+nota(twoR, "a3b3", "-R=8")
+-- For black the front chariot is the one nearer red's side (a3).
+local twoRb = "4k4/9/9/9/9/r8/9/r8/9/3K5 b - - 0 1"
+nota(twoRb, "a3a2", "+R+1")
+nota(twoRb, "a5a6", "-R-1")
+-- Two horses on one file: the marker, then the file reached.
+nota("3k5/9/9/9/9/2N6/9/2N6/9/4K4 w - - 0 1", "c5d7", "+H+6")
+nota("3k5/9/9/9/9/2N6/9/2N6/9/4K4 w - - 0 1", "c3b1", "-H-8")
+-- Advisors and elephants on one file keep the file number: the direction tells them apart.
+nota("9/9/9/9/9/9/9/3A5/9/3AK4 w - - 0 1", "d3e2", "A6-5")
+nota("9/9/9/9/9/9/9/3A5/9/3AK4 w - - 0 1", "d1e2", "A6+5")
+-- Three soldiers on one file are numbered from the front.
+local threeP = "4k4/9/9/4P4/4P4/4P4/9/9/9/3K5 w - - 0 1"
+nota(threeP, "e7e8", "1P+1")
+nota(threeP, "e6d6", "2P=6")
 
 ---------------------------------------------------------------------------
 -- Make/unmake consistency: after every move the incremental hash and score must equal a

@@ -1,12 +1,11 @@
 -- luacheck: no max line length
 --[[--
-Heads up word decks. Each deck: id, title, lang ("en" or "vi"), and words. Lists written
-for Afterword. Words stay short where possible: the shorter the word, the bigger it shows.
-Vietnamese is in precomposed (NFC) Unicode with full diacritics.
+Heads up word decks. Each deck: id, title, lang (every deck is "en"), and words. Lists
+written for Afterword. Words stay short where possible: the shorter the word, the bigger it
+shows. Accented letters are precomposed (NFC) Unicode.
 --]]
 
 return {
-    -- English -----------------------------------------------------------------------------
     { id = "animals", title = "Animals", lang = "en", words = {
         "Elephant", "Giraffe", "Penguin", "Kangaroo", "Octopus", "Dolphin", "Crocodile", "Flamingo",
         "Hedgehog", "Sloth", "Panda", "Koala", "Peacock", "Chameleon", "Jellyfish", "Moose",
@@ -48,11 +47,11 @@ return {
         "Planting a tree", "Washing dishes", "Singing karaoke", "Playing chess", "Walking on a tightrope", "Popping a balloon",
     } },
     { id = "food", title = "Food", lang = "en", words = {
-        "Pizza", "Sushi", "Hamburger", "Phở", "Bánh mì", "Spring rolls", "Poutine", "Maple syrup",
+        "Pizza", "Sushi", "Hamburger", "Pho", "Banh mi", "Spring rolls", "Poutine", "Maple syrup",
         "Pancakes", "Ice cream", "Chocolate", "Popcorn", "French fries", "Tacos", "Dumplings", "Ramen",
         "Bubble tea", "Watermelon", "Durian", "Mango", "Coconut", "Lemon", "Avocado", "Hot dog",
-        "Spaghetti", "Croissant", "Cheese", "Bacon and eggs", "Fried rice", "Curry", "Bún chả", "Cơm tấm",
-        "Bánh xèo", "Gỏi cuốn", "Vietnamese iced coffee", "Mooncake", "Doughnut", "Cupcake", "Nanaimo bar", "Butter tart",
+        "Spaghetti", "Croissant", "Cheese", "Bacon and eggs", "Fried rice", "Curry", "Paella", "Burrito",
+        "Lasagna", "Falafel", "Vietnamese iced coffee", "Mooncake", "Doughnut", "Cupcake", "Nanaimo bar", "Butter tart",
         "Salad", "Sandwich", "Peanut butter", "Kimchi", "Dim sum", "Fish sauce",
     } },
     { id = "books", title = "Books & reading", lang = "en", words = {
@@ -71,46 +70,12 @@ return {
         "Baker", "Butcher", "Tailor", "Security guard", "Detective", "Pharmacist", "Architect", "Soldier",
         "Coach", "Referee", "YouTuber", "Programmer", "Bus driver", "Dog walker",
     } },
-
-    -- Tiếng Việt ----------------------------------------------------------------------------
-    { id = "vanhoa", title = "Văn hoá Việt", lang = "vi", words = {
-        "Tết Nguyên Đán", "Lì xì", "Múa lân", "Áo dài", "Nón lá", "Đàn bầu", "Đàn tranh", "Áo bà ba",
-        "Tết Trung thu", "Đèn ông sao", "Chợ nổi", "Xe ôm", "Ca dao", "Truyện Kiều", "Thánh Gióng", "Sơn Tinh Thủy Tinh",
-        "Con Rồng cháu Tiên", "Vua Hùng", "Múa rối nước", "Quan họ", "Cải lương", "Vovinam", "Đá cầu", "Ô ăn quan",
-        "Bầu cua cá cọp", "Mâm ngũ quả", "Câu đối đỏ", "Hoa mai", "Hoa đào", "Cây nêu", "Pháo hoa", "Đi chùa",
-        "Thắp hương", "Ông Công ông Táo", "Chúc Tết", "Xông đất", "Rước đèn", "Áo tứ thân", "Gánh hàng rong", "Xích lô",
-        "Trống đồng", "Tò he", "Tranh Đông Hồ", "Cồng chiêng", "Tấm Cám", "Cây tre", "Bàn thờ tổ tiên",
-    } },
-    { id = "monan", title = "Món ăn Việt", lang = "vi", words = {
-        "Phở bò", "Bún chả", "Bún bò Huế", "Bánh mì", "Bánh xèo", "Gỏi cuốn", "Chả giò", "Cơm tấm",
-        "Bánh chưng", "Bánh tét", "Bánh cuốn", "Bánh bèo", "Bánh khọt", "Bánh canh", "Hủ tiếu", "Mì Quảng",
-        "Cao lầu", "Cá kho tộ", "Thịt kho trứng", "Canh chua", "Rau muống xào tỏi", "Gà luộc", "Xôi gấc", "Chè ba màu",
-        "Bánh trung thu", "Cà phê sữa đá", "Trà đá", "Nước mía", "Sinh tố bơ", "Bánh flan", "Bò lúc lắc", "Bò bía",
-        "Nem nướng", "Ốc luộc", "Lẩu", "Cháo gà", "Bún riêu", "Bánh đa cua", "Nước mắm", "Sầu riêng",
-        "Măng cụt", "Chôm chôm", "Thanh long", "Bánh bao", "Trứng vịt lộn", "Bánh da lợn", "Kem dừa",
-    } },
-    { id = "convat", title = "Con vật", lang = "vi", words = {
-        "Mèo", "Chó", "Trâu", "Bò", "Heo", "Gà trống", "Vịt", "Voi",
-        "Hổ", "Khỉ", "Rắn", "Rồng", "Cá sấu", "Rùa", "Thỏ", "Ngựa",
-        "Dê", "Cừu", "Chuột", "Sóc", "Gấu trúc", "Hươu cao cổ", "Ngựa vằn", "Chim cánh cụt",
-        "Cá heo", "Cá voi", "Cá mập", "Bạch tuộc", "Cua", "Tôm", "Ốc sên", "Bươm bướm",
-        "Ong", "Kiến", "Muỗi", "Nhện", "Ếch", "Cú mèo", "Con công", "Đại bàng",
-        "Lạc đà", "Chuột túi", "Sư tử", "Tê giác", "Hà mã", "Dơi", "Gián",
-    } },
-    { id = "hanhdong", title = "Diễn tả hành động", lang = "vi", words = {
-        "Đánh răng", "Bơi lội", "Đạp xe", "Câu cá", "Nấu cơm", "Rửa bát", "Quét nhà", "Chụp ảnh tự sướng",
-        "Hắt hơi", "Ngáp", "Tập yoga", "Leo cây", "Thả diều", "Nhảy dây", "Đá bóng", "Đánh cầu lông",
-        "Hát karaoke", "Gói bánh chưng", "Chèo thuyền", "Cưỡi ngựa", "Chạy bộ", "Ngủ gật", "Mặc áo mưa", "Đi xe máy",
-        "Ăn phở bằng đũa", "Bóc vỏ tôm", "Gõ bàn phím", "Gọi điện thoại", "Đánh đàn ghi-ta", "Thổi nến sinh nhật", "Lau nhà", "Phơi quần áo",
-        "Tưới cây", "Trồng cây", "Cắt tóc", "Trang điểm", "Lái ô tô", "Bế em bé", "Ru em ngủ", "Mặc cả ở chợ",
-        "Đánh võ", "Nhảy múa", "Vẽ tranh", "Giặt đồ", "Xâu kim", "Đuổi muỗi",
-    } },
-    { id = "diadanh", title = "Địa danh", lang = "vi", words = {
-        "Hà Nội", "Sài Gòn", "Đà Nẵng", "Huế", "Hội An", "Vịnh Hạ Long", "Sa Pa", "Đà Lạt",
-        "Phú Quốc", "Nha Trang", "Vũng Tàu", "Cần Thơ", "Mũi Né", "Hồ Gươm", "Chùa Một Cột", "Văn Miếu",
-        "Chợ Bến Thành", "Nhà thờ Đức Bà", "Cầu Rồng", "Cầu Vàng", "Phố cổ Hà Nội", "Động Phong Nha", "Ruộng bậc thang", "Sông Cửu Long",
-        "Sông Hồng", "Côn Đảo", "Hà Giang", "Ninh Bình", "Tràng An", "Mộc Châu", "Mũi Cà Mau", "Đảo Lý Sơn",
-        "Bà Nà", "Hồ Tây", "Dinh Độc Lập", "Địa đạo Củ Chi", "Núi Bà Đen", "Fansipan", "Quy Nhơn", "Hải Phòng",
-        "Thác Bản Giốc", "Hồ Ba Bể", "Đèo Hải Vân", "Chợ Đồng Xuân", "Lăng Khải Định", "Phố đi bộ Nguyễn Huệ",
+    { id = "sports", title = "Sports", lang = "en", words = {
+        "Soccer", "Basketball", "Tennis", "Golf", "Baseball", "Hockey", "Cricket", "Rugby",
+        "Volleyball", "Badminton", "Table tennis", "Pickleball", "Marathon", "Sprint", "High jump", "Pole vault",
+        "Gymnastics", "Figure skating", "Snowboarding", "Curling", "Bobsled", "Ski jump", "Archery", "Fencing",
+        "Judo", "Karate", "Wrestling", "Sumo", "Cycling", "Tour de France", "Formula 1", "Skateboarding",
+        "Rock climbing", "Water polo", "Diving", "Rowing", "Sailing", "Horse racing", "Olympics", "World Cup",
+        "Super Bowl", "Wimbledon", "Gold medal", "Penalty kick", "Slam dunk", "Hole in one", "Home run", "Hat trick",
     } },
 }

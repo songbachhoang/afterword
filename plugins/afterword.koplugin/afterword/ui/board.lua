@@ -3,7 +3,7 @@ Board kit: draws game boards and hit-tests taps on them.
 
 Two kinds:
   "squares"  pieces sit in cells (chess, checkers, Othello)
-  "points"   pieces sit on line intersections (Xiangqi, Go, caro, cờ gánh)
+  "points"   pieces sit on line intersections (Xiangqi, Go, Gomoku)
 
 Coordinates are (c, r) from the bottom-left: c = column from the left, r = row from the
 bottom, both starting at 0. `flipped` turns the board around for the other player.
@@ -13,7 +13,7 @@ Pieces are tables:
       painted white underneath first, so outline glyphs read as solid white on gray
   { kind = "disc", light = bool, text = "帥", face = f, hidden = bool? }  a round piece with
       a label: light = white disc with a thick black ring, dark = solid black, white text;
-      hidden = face down (cờ úp)
+      hidden = face down (Jieqi, hidden-piece xiangqi)
   { kind = "stone", white = bool }  Go/caro stones
 Marks: "selected", "target", "cursor", "check", "last" (points boards; squares use tint()).
 --]]

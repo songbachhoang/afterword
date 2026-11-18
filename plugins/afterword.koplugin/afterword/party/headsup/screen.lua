@@ -3,7 +3,7 @@ Heads up: a party word game. One player holds the Kobo to their forehead, screen
 room; friends give clues. Page forward = correct, page back = pass (or tap the bottom /
 top half). The round runs on an internal clock; nothing ticks on screen.
 
-Phases: "menu" (decks, language, round length, recent scores) -> "ready" (a few seconds
+Phases: "menu" (round length, decks, recent scores) -> "ready" (a few seconds
 to lift the device) -> "play" (one huge word) -> "done" (score and the words).
 --]]
 
@@ -24,11 +24,6 @@ local Screen = Device.screen
 local BOLD = "noto/NotoSans-Bold.ttf"
 local REGULAR = "noto/NotoSans-Regular.ttf"
 local LENGTHS = { 60, 90, 120 }
-local LANGS = {
-    { id = "en", label = "English" },
-    { id = "vi", label = "Tiếng Việt" },
-    { id = "both", label = _("both") },
-}
 local READY_SECONDS = 3
 local AGAIN_GUARD = 2      -- seconds after a round when the page buttons do nothing
 local HISTORY_CAP = 20
@@ -102,12 +97,10 @@ local HeadsUp = BaseScreen:extend{
 
 function HeadsUp:setup()
     self.store = Store.open("headsup")
-    self.lang = self.store:readSetting("lang") or "en"
+    -- Every deck is English now; a "vi" or "both" saved by an older version falls back to it.
+    self.lang = Game.language(self.store:readSetting("lang"), Decks)
     self.seconds = self.store:readSetting("seconds") or 60
-    self.chosen = {}
-    local saved = self.store:readSetting("decks")
-    for _i, d in ipairs(Decks) do self.chosen[d.id] = (saved == nil) end
-    for _i, id in ipairs(saved or {}) do self.chosen[id] = true end
+    self.chosen = Game.chosen(Decks, self.store:readSetting("decks"), self.lang)
     self.history = self.store:readSetting("history") or {}
     self.recent = self.store:readSetting("recent") or {}
     self.phase = "menu"
@@ -141,7 +134,7 @@ end
 function HeadsUp:shownDecks()
     local out = {}
     for _i, d in ipairs(Decks) do
-        if self.lang == "both" or d.lang == self.lang then table.insert(out, d) end
+        if d.lang == self.lang then table.insert(out, d) end
     end
     return out
 end
@@ -156,11 +149,7 @@ function HeadsUp:roundLabel()
     for _i, d in ipairs(shown) do
         if self.chosen[d.id] then table.insert(t, d.title) end
     end
-    if #t == #shown and #t > 2 then
-        for _i, l in ipairs(LANGS) do
-            if l.id == self.lang then return _("all decks") .. " · " .. l.label end
-        end
-    end
+    if #t == #shown and #t > 2 then return _("all decks") end
     return table.concat(t, " · ")
 end
 
@@ -405,9 +394,6 @@ function HeadsUp:paintMenu(bb, rect)
         end
         y = y + 2 * m.pad
     end
-    local langs = {}
-    for _i, l in ipairs(LANGS) do table.insert(langs, { label = l.label, value = l.id }) end
-    section(_("language"), langs, function(it) return it.value == self.lang end, "lang")
     local lens = {}
     for _i, s in ipairs(LENGTHS) do table.insert(lens, { label = s .. " s", value = s }) end
     section(_("round"), lens, function(it) return it.value == self.seconds end, "seconds")
@@ -535,8 +521,6 @@ function HeadsUp:onTapMain(x, y)
             if hit.kind == "start" then
                 self:startRound()
                 return
-            elseif hit.kind == "lang" then
-                self.lang = hit.value
             elseif hit.kind == "seconds" then
                 self.seconds = hit.value
             elseif hit.kind == "deck" then

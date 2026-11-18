@@ -1,5 +1,5 @@
 --[[--
-Cờ tướng (Xiangqi) against the Afterword engine, two players on one device, and a learn mode
+Xiangqi (Chinese chess) against the Afterword engine, two players on one device, and a learn mode
 with one lesson per piece. Built on the shared Afterword screen and board kits.
 
 Layout: the board takes as much of the screen as it can (the results panel is replaced by a
@@ -28,10 +28,11 @@ local LEVELS = {
     { label = _("medium"), movetime = 1500 },
     { label = _("hard"), movetime = 3000 },
 }
--- Labels: Chinese characters (red and black differ), or the common Vietnamese letters.
+-- Labels: Chinese characters (red and black differ), or the international WXF letters
+-- (K general, A advisor, E elephant, H horse, R chariot, C cannon, P soldier).
 local CHINESE = { K = "帥", A = "仕", B = "相", N = "傌", R = "俥", C = "炮", P = "兵",
                   k = "將", a = "士", b = "象", n = "馬", r = "車", c = "砲", p = "卒" }
-local LETTERS = { K = "Tg", A = "S", B = "T", N = "M", R = "X", C = "P", P = "B" }
+local LETTERS = { K = "K", A = "A", B = "E", N = "H", R = "R", C = "C", P = "P" }
 
 local FILES = "abcdefghi"
 local function pointName(c, r) return FILES:sub(c + 1, c + 1) .. tostring(r + 1) end
@@ -43,7 +44,7 @@ local function isRed(p) return p == p:upper() end
 
 local XiangqiScreen = BaseScreen:extend{
     name = "afterword_xiangqi",
-    app_title = "afterword · cờ tướng",
+    app_title = "afterword · xiangqi",
     no_results = true,
 }
 
@@ -150,7 +151,7 @@ function XiangqiScreen:updateStatus()
     else
         local s = (self.human == "both") and (sideName(stm) .. " " .. _("to move")) or _("your move")
         if Engine.in_check() then
-            s = s .. " · " .. _("check (chiếu)")
+            s = s .. " · " .. _("check")
         elseif self.human ~= "both" and #self.notes > 0 then
             s = s .. " · " .. _("afterword played") .. " " .. self.notes[#self.notes]
         end
@@ -233,8 +234,8 @@ function XiangqiScreen:decorate(b, bb)
     b:line(bb, 3, 0, 5, 2); b:line(bb, 5, 0, 3, 2)
     b:line(bb, 3, 7, 5, 9); b:line(bb, 5, 7, 3, 9)
     if self.labels == "letters" then
-        b:label(bb, 1, 4, 3, 5, self.f_river, "Sở hà")
-        b:label(bb, 5, 4, 7, 5, self.f_river, "Hán giới")
+        b:label(bb, 1, 4, 3, 5, self.f_river, "Chu River")
+        b:label(bb, 5, 4, 7, 5, self.f_river, "Han Border")
     else
         b:label(bb, 1, 4, 3, 5, self.f_river, "楚 河")
         b:label(bb, 5, 4, 7, 5, self.f_river, "漢 界")
@@ -516,7 +517,7 @@ function XiangqiScreen:openLearnMenu()
         if #row == 2 then table.insert(rows, row); row = {} end
     end
     if #row > 0 then table.insert(rows, row) end
-    self:openMenu(_("Learn Cờ tướng"), rows)
+    self:openMenu(_("Learn Xiangqi"), rows)
 end
 
 ---------------------------------------------------------------------------
@@ -580,12 +581,12 @@ function XiangqiScreen:openGameMenu()
             self:refresh("select")
         end }
     end
-    self:openMenu(_("Cờ tướng"), {
+    self:openMenu(_("Xiangqi"), {
         { { text = _("New game as red"), callback = function() self:newGame("w") end },
           { text = _("New game as black"), callback = function() self:newGame("b") end } },
         { { text = _("New game, two players"), callback = function() self:newGame("both") end } },
         { level(1), level(2), level(3) },
-        { labels("chinese", "帥 仕 相 傌 俥 炮 兵"), labels("letters", "Tg S T M X P B") },
+        { labels("chinese", "帥 仕 相 傌 俥 炮 兵"), labels("letters", "K A E H R C P") },
         { { text = (self:showAll() and "● " or "○ ") .. _("Show all legal moves"), callback = function()
             self.show_all_setting = not self:showAll()
             self:save()

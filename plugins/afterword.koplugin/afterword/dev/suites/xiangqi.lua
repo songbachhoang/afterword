@@ -1,4 +1,4 @@
--- Self-test: Cờ tướng. A move against the engine, labels, undo, save/resume, playing black,
+-- Self-test: Xiangqi. A move against the engine, labels, undo, save/resume, playing black,
 -- the menus, and lessons (horse, flying general, checkmate).
 return function(T)
     local function engineDone() return not T.current.thinker:busy() end
@@ -21,12 +21,12 @@ return function(T)
             T:check("cannon shows 12 targets", count(T.current.targets) == 12, count(T.current.targets))
             T:shot("xiangqi-cannon-selected")
         end,
-        function() T:tapCell(4, 2) end,             -- to e3: P2-5, the central cannon
+        function() T:tapCell(4, 2) end,             -- to e3: C2=5, the central cannon
         { wait = engineDone, timeout = 30, label = "engine replied" },
         function()
             local s = T.current
             T:check("engine answered", #s.moves == 2, table.concat(s.notes, " "))
-            T:check("first move written P2-5", s.notes[1] == "P2-5", s.notes[1])
+            T:check("first move written C2=5", s.notes[1] == "C2=5", s.notes[1])
             T:shot("xiangqi-reply")
         end,
         function()

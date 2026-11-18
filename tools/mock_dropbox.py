@@ -16,7 +16,7 @@ from urllib.parse import parse_qs, urlparse
 
 FILES = [
     {"name": "Project Hail Mary.epub", "id": "id:AAA1", "rev": "r1", "body": b"PK fake epub one"},
-    {"name": "Ba người lính ngự lâm.epub", "id": "id:AAA2", "rev": "r1", "body": b"PK fake epub two"},
+    {"name": "Les Misérables.epub", "id": "id:AAA2", "rev": "r1", "body": b"PK fake epub two"},
     {"name": "shopping list.md", "id": "id:AAA3", "rev": "r1", "body": b"not a book"},
 ]
 STATE = {"challenge": None, "list_calls": 0, "log": []}

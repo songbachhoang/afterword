@@ -1,4 +1,4 @@
--- Self-test: Othello (cờ lật). A game against the engine, an illegal tap, undo, legal-move
+-- Self-test: Othello. A game against the engine, an illegal tap, undo, legal-move
 -- dots off, a forced pass and the shortest finished game with two players, resume after
 -- closing, and a few moves against the hard level.
 local Engine = require("afterword/games/othello/engine")

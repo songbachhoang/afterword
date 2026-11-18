@@ -1,5 +1,5 @@
--- Self-test: cờ caro. Tap to zoom, play against the computer, the page-button cursor, undo,
--- resume, the map, a hard-level move, a five in two-player mode, and chặn hai đầu.
+-- Self-test: Gomoku. Tap to zoom, play against the computer, the page-button cursor, undo,
+-- resume, the map, a hard-level move, a five in two-player mode, and no blocked fives.
 local AI = require("afterword/games/caro/ai")
 
 return function(T)
@@ -128,7 +128,7 @@ return function(T)
         end,
         function() S():onHint("board") end,
         function() T:shot("caro-win-full") end,
-        -- Chặn hai đầu: five blocked at both ends does not win.
+        -- No blocked fives: five blocked at both ends does not win.
         function()
             S().rule_block2 = true
             S():newGame("both")
@@ -136,9 +136,9 @@ return function(T)
         function() playSeq("f8 d8 g8 j8 h8 f11 i8 g11") end,
         function() tapPoint("e8") end,
         function()
-            T:check("chặn hai đầu: blocked five does not win", S().game.winner == nil and #S().game.moves == 9,
+            T:check("no blocked fives: blocked five does not win", S().game.winner == nil and #S().game.moves == 9,
                 S():testSummary())
-            T:check("chặn hai đầu: the map says why", S().note ~= nil, tostring(S().note))
+            T:check("no blocked fives: the map says why", S().note ~= nil, tostring(S().note))
             S():zoomAt(6, 7)    -- d8 to j8: the five and both blocking stones
             S():refresh("status")
             T:shot("caro-chan-hai-dau")

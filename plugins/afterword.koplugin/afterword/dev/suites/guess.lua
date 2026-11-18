@@ -28,10 +28,10 @@ local function sse(text)
 end
 
 -- What the fake Claude writes (test data; only the shape matters).
-local VPOP = {
-    { "Mỹ Tâm", "Tôi sinh ra ở Đà Nẵng năm 1981.", "Người hâm mộ gọi tôi là Họa Mi Tóc Nâu.", "Tôi đóng phim 'Chị trợ lý của anh'.", "'Ước gì' là bài hát nổi tiếng của tôi.", "Nữ ca sĩ tóc nâu, tên gồm hai chữ: Mỹ và ___." },
-    { "Đàm Vĩnh Hưng", "Tên thật của tôi là Huỳnh Minh Hưng.", "Tôi hát 'Xin lỗi tình yêu'.", "Tôi nổi tiếng với những bộ trang phục lộng lẫy.", "Khán giả gọi tôi là Mr. ___.", "Tôi là ông hoàng nhạc Việt, Mr. Đàm." },
-    { "Lam Trường", "Tôi là nam ca sĩ nổi tiếng từ thập niên 90.", "Bài 'Tình thôi xót xa' là của tôi.", "Tên tôi có một màu xanh.", "Họ của tôi là Lam.", "Lam ___: tên tôi nghĩa là dài lâu." },
+local POP = {
+    { "Freddie Mercury", "I was born Farrokh Bulsara in Zanzibar.", "I wrote 'Bohemian Rhapsody'.", "I sang 'We Are the Champions' at Live Aid in 1985.", "I fronted the band Queen.", "Rami Malek played me in a film; my surname is a planet." },
+    { "Madonna", "My surname is Ciccone.", "I starred in the film Evita.", "I sang 'Like a Virgin' and 'Vogue'.", "I'm called the Queen of Pop.", "My one name is also a title for Mary, mother of Jesus." },
+    { "Beyoncé", "My middle name is Giselle.", "I first found fame in Destiny's Child.", "I sang 'Single Ladies (Put a Ring on It)'.", "My fans are called the BeyHive.", "I'm married to Jay-Z." },
 }
 
 return function(T)
@@ -48,18 +48,27 @@ return function(T)
         end
     end
     return {
-        function() T:open("guess") end,
+        -- A deck an older version saved, and that is gone now, falls back to the first deck.
+        function()
+            local store = require("afterword/store").open("guess")
+            store:saveSetting("deck_id", "vietnam")
+            store:flush()
+            T:open("guess")
+        end,
         function()
             T:check("opens on setup", T.current:phase() == "setup", T.current:phase())
+            T:check("a removed saved deck falls back to the first", T.current.deck_id == "people", T.current.deck_id)
             T:check("two default teams", #T.current.team_names == 2)
             T:check("four decks offered", #T.current.results >= 4, #T.current.results)
-            T.current:setTeams("Rồng, Phượng")
+            T:check("default teams are English", T.current.team_names[1] == "Dragons" and T.current.team_names[2] == "Tigers",
+                table.concat(T.current.team_names, ","))
+            T.current:setTeams("Zoë, José")
             T.current:selectDeck("people")
         end,
         function() T:shot("guess-setup") end,
         function()
             T:check("game starts", T.current:startGame())
-            T:check("Rồng holds the Kobo first", T.current.game:turnTeam().name == "Rồng")
+            T:check("Zoë holds the Kobo first", T.current.game:turnTeam().name == "Zoë")
         end,
         function() T.current:onPageFwd() end,
         function() T.current:onPageFwd() end,
@@ -74,16 +83,16 @@ return function(T)
             T:check("team chips and nobody", #T.current.results == 3, #T.current.results)
             T:shot("guess-answer")
         end,
-        function() T.current:onChoose(teamChip("Phượng")) end,
+        function() T.current:onChoose(teamChip("José")) end,
         function()
             local g = T.current.game
-            T:check("Phượng steals for 3", g.teams[2].score == 3, g.teams[2].score)
+            T:check("José steals for 3", g.teams[2].score == 3, g.teams[2].score)
             T:check("scoreboard between cards", T.current:phase() == "scores")
             T:shot("guess-scores")
         end,
         function() T.current:onPageFwd() end,
         function()
-            T:check("Kobo passes to Phượng", T.current.game:turnTeam().name == "Phượng")
+            T:check("Kobo passes to José", T.current.game:turnTeam().name == "José")
             T:check("back to clue 1", T.current.game.clue == 1 and T.current:phase() == "clue")
             T.current:onPageFwd()
         end,
@@ -98,7 +107,7 @@ return function(T)
             T:check("game resumes after closing", g and g.card == 2 and g.clue == 2 and g.teams[2].score == 3,
                 g and (g.card .. "/" .. g.clue))
         end,
-        -- Play out the rest: Rồng gets every card on the first clue.
+        -- Play out the rest: Zoë gets every card on the first clue.
         function()
             local s = T.current
             s:reveal()
@@ -111,7 +120,7 @@ return function(T)
                 end
             end
             T:check("deck ends", s:phase() == "over")
-            T:check("Rồng wins", s.game:winners()[1].name == "Rồng", s:testSummary())
+            T:check("Zoë wins", s.game:winners()[1].name == "Zoë", s:testSummary())
         end,
         function() T:shot("guess-winner") end,
         -- A new deck from Claude, through a fake transport.
@@ -120,27 +129,28 @@ return function(T)
             T:check("play again goes to setup", T.current:phase() == "setup")
             T.current:saveKey(" sk-ant-test-key ")
             local cards = {}
-            for i, c in ipairs(VPOP) do cards[i] = { answer = c[1], clues = { c[2], c[3], c[4], c[5], c[6] } } end
+            for i, c in ipairs(POP) do cards[i] = { answer = c[1], clues = { c[2], c[3], c[4], c[5], c[6] } } end
             table.insert(cards, { answer = "bad card", clues = { "only one clue" } })
             local reply = "```json\n" .. json.encode(cards) .. "\n```"
             T.current.transport = fakeClaude(200, sse(reply))
-            local deck = T.current:generateDeck("90s Vietnamese pop", "vi")
+            local deck = T.current:generateDeck("Pop stars")
             local req = requests[#requests]
             T:check("request to the Messages API", req and req.url == "https://api.anthropic.com/v1/messages" and req.method == "POST")
             T:check("key and version headers", req and req.headers["x-api-key"] == "sk-ant-test-key"
                 and req.headers["anthropic-version"] == "2023-06-01" and req.headers["content-type"] == "application/json")
             local body = req and json.decode(req.body)
             T:check("model and topic in the body", body and body.model == "claude-haiku-5-5"
-                and body.messages[1].content:find("90s Vietnamese pop", 1, true) ~= nil)
+                and body.messages[1].content:find("Pop stars", 1, true) ~= nil)
+            T:check("prompt asks for English", body and body.messages[1].content:find("clue in English.", 1, true) ~= nil)
             T:check("deck made, bad card dropped", deck and #deck.cards == 3, deck and #deck.cards)
-            T:check("Vietnamese text intact", deck and deck.cards[1].answer == "Mỹ Tâm", deck and deck.cards[1].answer)
+            T:check("accented text intact", deck and deck.cards[3].answer == "Beyoncé", deck and deck.cards[3].answer)
             T:check("new deck selected", T.current:deck() == deck)
             local saved = require("afterword/store").open("guess"):readSetting("decks")
-            T:check("deck saved for offline play", saved and #saved == 1 and saved[1].title == "90s Vietnamese pop")
+            T:check("deck saved for offline play", saved and #saved == 1 and saved[1].title == "Pop stars")
         end,
         function() T:shot("guess-new-deck") end,
         function()
-            T.current:setTeams("Rồng, Phượng, Hổ")
+            T.current:setTeams("Zoë, José, Tigers")
             T:check("3 teams, 3 cards: one each", T.current:startGame() and #T.current.game.cards == 3)
             T.current:nextClue()
         end,
@@ -149,17 +159,17 @@ return function(T)
             T.current:newGame()
             T.current.transport = fakeClaude(401, json.encode({ type = "error",
                 error = { type = "authentication_error", message = "invalid x-api-key" } }))
-            local deck, code = T.current:generateDeck("dogs", "en")
+            local deck, code = T.current:generateDeck("dogs")
             T:check("401 shows the bad-key message", deck == nil and code == "bad_key", code)
         end,
         function() T:shot("guess-bad-key") end,
         function()
             T:closeNotices()
             T.current.transport = fakeClaude(529, json.encode({ type = "error", error = { type = "overloaded_error", message = "Overloaded" } }))
-            local _, busy = T.current:generateDeck("dogs", "en")
+            local _, busy = T.current:generateDeck("dogs")
             T:closeNotices()
             T.current.transport = fakeClaude(nil, "timeout")
-            local _, net = T.current:generateDeck("dogs", "en")
+            local _, net = T.current:generateDeck("dogs")
             T:closeNotices()
             T:check("529 is busy, no reply is network", busy == "busy" and net == "network", tostring(busy) .. "/" .. tostring(net))
             T:check("failed decks are not saved", #T.current.custom == 1, #T.current.custom)

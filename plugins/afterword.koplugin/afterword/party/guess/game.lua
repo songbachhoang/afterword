@@ -27,7 +27,7 @@ local function trim(s)
     return (tostring(s or ""):gsub("^%s+", ""):gsub("%s+$", ""))
 end
 
--- "Rồng, Phượng; Hổ" -> { "Rồng", "Phượng", "Hổ" }. Names are trimmed; blanks dropped.
+-- "Dragons, Tigers; Zoë's team" -> { "Dragons", "Tigers", "Zoë's team" }. Names are trimmed; blanks dropped.
 function Game.parseTeams(text)
     local names = {}
     for part in tostring(text or ""):gmatch("[^,;\n]+") do

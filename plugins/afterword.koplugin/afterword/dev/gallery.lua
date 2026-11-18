@@ -9,7 +9,7 @@ local Gallery = BaseScreen:extend{ name = "afterword_gallery", app_title = "afte
 
 -- Xiangqi: river and palaces. Red uses the light discs, black the dark ones.
 local XQ_RED = { R = "俥", H = "傌", E = "相", A = "仕", K = "帥", C = "炮", P = "兵" }
-local XQ_VI = { R = "X", H = "M", E = "T", A = "S", K = "Tg", C = "P", P = "B" }
+local XQ_WXF = { R = "R", H = "H", E = "E", A = "A", K = "K", C = "C", P = "P" }
 local XQ_START = {
     { "R", 0, 0 }, { "H", 1, 0 }, { "E", 2, 0 }, { "A", 3, 0 }, { "K", 4, 0 }, { "A", 5, 0 }, { "E", 6, 0 },
     { "H", 7, 0 }, { "R", 8, 0 }, { "C", 1, 2 }, { "C", 7, 2 },
@@ -18,7 +18,7 @@ local XQ_START = {
 
 local DEMOS = {
     xiangqi = {
-        title = "cờ tướng · 9×10", cols = 9, rows = 10,
+        title = "xiangqi · 9×10", cols = 9, rows = 10,
         grid = function(b, bb)
             for r = 0, 9 do b:line(bb, 0, r, 8, r) end
             b:line(bb, 0, 0, 0, 9)
@@ -36,7 +36,7 @@ local DEMOS = {
                 local k, c, r = p[1], p[2], p[3]
                 -- Red with Chinese characters, black with Vietnamese letters, to show both label sets.
                 b:paintPiece(bb, c, r, { kind = "disc", light = true, text = XQ_RED[k], face = self.f_cjk })
-                b:paintPiece(bb, 8 - c, 9 - r, { kind = "disc", light = false, text = XQ_VI[k], face = self.f_letter })
+                b:paintPiece(bb, 8 - c, 9 - r, { kind = "disc", light = false, text = XQ_WXF[k], face = self.f_letter })
             end
             b:mark(bb, 4, 2, "target", false)
             b:mark(bb, 1, 2, "selected")
@@ -44,7 +44,7 @@ local DEMOS = {
         end,
     },
     go = {
-        title = "cờ vây · 9×9", cols = 9, rows = 9,
+        title = "go · 9×9", cols = 9, rows = 9,
         decorate = function(b, bb)
             for _i, s in ipairs({ { 2, 2 }, { 6, 2 }, { 4, 4 }, { 2, 6 }, { 6, 6 } }) do b:star(bb, s[1], s[2]) end
         end,
@@ -56,7 +56,7 @@ local DEMOS = {
         end,
     },
     ganh = {
-        title = "cờ gánh · 5×5", cols = 5, rows = 5,
+        title = "5×5 lines · 5×5", cols = 5, rows = 5,
         decorate = function(b, bb)
             b:line(bb, 0, 0, 4, 4); b:line(bb, 4, 0, 0, 4)
             b:line(bb, 0, 2, 2, 4); b:line(bb, 2, 4, 4, 2); b:line(bb, 4, 2, 2, 0); b:line(bb, 2, 0, 0, 2)
@@ -71,7 +71,7 @@ local DEMOS = {
         end,
     },
     caro = {
-        title = "cờ caro · 15×15", cols = 15, rows = 15,
+        title = "gomoku · 15×15", cols = 15, rows = 15,
         pieces = function(_, b, bb)
             local stones = { { 7, 7, false }, { 8, 8, true }, { 8, 7, false }, { 6, 7, true }, { 9, 6, false }, { 7, 8, true } }
             for _i, s in ipairs(stones) do b:paintPiece(bb, s[1], s[2], { kind = "stone", white = s[3] }) end

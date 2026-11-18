@@ -153,18 +153,28 @@ for _i, deck in ipairs(Decks) do
 end
 check("at least 4 decks", #Decks >= 4, true)
 check("every deck has 10+ cards with 5 clues", all_ok, true)
-local vi
-for _i, d in ipairs(Decks) do if d.lang == "vi" then vi = d end end
-check("a Vietnamese deck with diacritics", vi ~= nil and vi.cards[1].clues[1]:find("ờ") ~= nil, true)
+local ids, every_en = {}, true
+for _i, d in ipairs(Decks) do
+    ids[d.id] = true
+    if d.lang ~= "en" then every_en = false end
+end
+check("every built-in deck is English", every_en, true)
+check("deck ids kept", ids.people and ids.world and ids.link and ids.animals, true)
+local function deckById(id)
+    for _i, d in ipairs(Decks) do if d.id == id then return d end end
+end
+local frida
+for _i, c in ipairs(deckById("people").cards) do if c.answer == "Frida Kahlo" then frida = c end end
+check("accents survive in a clue", frida ~= nil and table.concat(frida.clues, " "):find("Coyoacán", 1, true) ~= nil, true)
 
 ---------------------------------------------------------------------------
 -- Game
 ---------------------------------------------------------------------------
 check("points: clue 1 is 5", Game.pointsFor(1), 5)
 check("points: clue 5 is 1", Game.pointsFor(5), 1)
-check("team names from text", table.concat(Game.parseTeams(" Rồng , Phượng;; Hổ "), "|"), "Rồng|Phượng|Hổ")
-check("one team is too few", select(2, Game.new{ teams = { "A" }, cards = Decks[1].cards }), "too_few_teams")
-check("five teams is too many", select(2, Game.new{ teams = { "A", "B", "C", "D", "E" }, cards = Decks[1].cards }), "too_many_teams")
+check("team names from text, accents kept", table.concat(Game.parseTeams(" Zoë , José;; Tigers "), "|"), "Zoë|José|Tigers")
+check("one team is too few", select(2, Game.new{ teams = { "A" }, cards = deckById("people").cards }), "too_few_teams")
+check("five teams is too many", select(2, Game.new{ teams = { "A", "B", "C", "D", "E" }, cards = deckById("people").cards }), "too_many_teams")
 
 local function fixed(i) return i end   -- no shuffle
 local ten = {}
@@ -174,8 +184,8 @@ check("3 teams: 10 cards cut to 9 (equal turns)", #g3.cards, 9)
 local bad = { { answer = "x", clues = { "1", "2" } }, ten[1], ten[2] }
 check("cards without 5 clues are skipped", #Game.new{ teams = { "A", "B" }, cards = bad, random = fixed }.cards, 2)
 
-local g = Game.new{ teams = { "Rồng", "Phượng" }, cards = ten, random = fixed }
-check("first card: team 1's turn", g:turnTeam().name, "Rồng")
+local g = Game.new{ teams = { "Dragons", "Tigers" }, cards = ten, random = fixed }
+check("first card: team 1's turn", g:turnTeam().name, "Dragons")
 check("starts on clue 1, worth 5", g.clue .. "/" .. g:points(), "1/5")
 g:nextClue()
 check("next clue: 2, worth 4", g.clue .. "/" .. g:points(), "2/4")
@@ -190,7 +200,7 @@ g:undoAward()
 check("undo takes the point back", g.teams[2].score .. "/" .. g.phase, "0/answer")
 g:award(2)
 g:nextCard()
-check("next card: Kobo passes to team 2", g:turnTeam().name, "Phượng")
+check("next card: Kobo passes to team 2", g:turnTeam().name, "Tigers")
 check("next card starts on clue 1", g.clue, 1)
 g:nextClue()
 g:reveal()
@@ -201,7 +211,7 @@ check("nobody gets it: 0 points", g:award(nil), 0)
 for _i = 4, 10 do g:nextCard() g:reveal() g:award(1) end
 g:nextCard()
 check("after the last card the game is over", g:isOver(), true)
-check("winner", g:winners()[1].name, "Rồng")
+check("winner", g:winners()[1].name, "Dragons")
 check("standings: highest first", g:standings()[1].score .. "," .. g:standings()[2].score, "35,5")
 
 local saved = {}
@@ -215,7 +225,7 @@ check("tie: both teams win", #tie:winners(), 2)
 ---------------------------------------------------------------------------
 -- Claude: request shape
 ---------------------------------------------------------------------------
-local req = Claude.request("sk-ant-test", "90s Vietnamese pop", "vi", json)
+local req = Claude.request("sk-ant-test", "90s pop", json)
 local body = json.decode(req.body)
 check("POST", req.method, "POST")
 check("URL", req.url, "https://api.anthropic.com/v1/messages")
@@ -226,8 +236,9 @@ check("model", body.model, "claude-haiku-5-5")
 check("max_tokens", body.max_tokens, 3000)
 check("streams", body.stream, true)
 check("one user message", #body.messages .. body.messages[1].role, "1user")
-check("prompt has the topic", body.messages[1].content:find("90s Vietnamese pop", 1, true) ~= nil, true)
-check("prompt asks for Vietnamese", body.messages[1].content:find("Vietnamese (tiếng Việt", 1, true) ~= nil, true)
+check("prompt has the topic", body.messages[1].content:find("90s pop", 1, true) ~= nil, true)
+check("prompt asks for English", body.messages[1].content:find("every answer and clue in English.", 1, true) ~= nil, true)
+check("an old language argument is ignored", Claude.prompt("90s pop", "vi"), Claude.prompt("90s pop"))
 check("prompt asks for only a JSON array", body.messages[1].content:find("ONLY a JSON array", 1, true) ~= nil, true)
 check("topic: control characters and length cleaned", #Claude.cleanTopic(("a\n"):rep(300)), 200)
 
@@ -278,40 +289,40 @@ local function client(status, reply)
 end
 
 local c, seen = client(200, sse(cardsJSON(10)))
-local cards, dropped = c:generate("dogs", "en")
+local cards, dropped = c:generate("dogs")
 check("good reply: 10 cards", cards and #cards, 10)
 check("good reply: none dropped", dropped, 0)
 check("clues keep their order", cards and (cards[3].clues[1] .. "|" .. cards[3].clues[5]), "hard 3|easy 3")
 check("the request went to the transport", seen.req and seen.req.url, Claude.URL)
 
 c = client(200, sse("Here you go!\n```json\n" .. cardsJSON(10) .. "\n```\nHave fun."))
-cards = c:generate("dogs", "en")
+cards = c:generate("dogs")
 check("```json fences and chatter: 10 cards", cards and #cards, 10)
 
 local four = { answer = "Short", clues = { "a", "b", "c", "d" } }
 local blank = { answer = "", clues = { "a", "b", "c", "d", "e" } }
 c = client(200, sse(cardsJSON(9, { four, blank })))
-cards, dropped = c:generate("dogs", "en")
+cards, dropped = c:generate("dogs")
 check("bad cards dropped: 9 kept", cards and #cards, 9)
 check("bad cards dropped: 2 counted", dropped, 2)
 
 local full = cardsJSON(10)
 c = client(200, sse(full:sub(1, math.floor(#full * 0.75)), "max_tokens"))
-cards = c:generate("dogs", "en")
+cards = c:generate("dogs")
 check("cut off at max_tokens: complete cards kept", cards and #cards, 7)
 
 c = client(200, sse("Some [1] note first: " .. cardsJSON(3)))
-cards = c:generate("dogs", "en")
+cards = c:generate("dogs")
 check("a stray [ before the array is skipped", cards and #cards, 3)
 
 c = client(200, json.encode({ type = "message", content = { { type = "text", text = cardsJSON(10) } }, stop_reason = "end_turn" }))
-cards = c:generate("dogs", "en")
+cards = c:generate("dogs")
 check("a plain (not streamed) reply works too", cards and #cards, 10)
 
 local function fails(status, reply, key)
     local cl = client(status, reply)
     if key ~= nil then cl.key = key end
-    local got, code, detail = cl:generate("dogs", "en")
+    local got, code, detail = cl:generate("dogs")
     return (got == nil) and code or "no error", detail
 end
 local err401 = json.encode({ type = "error", error = { type = "authentication_error", message = "invalid x-api-key" } })

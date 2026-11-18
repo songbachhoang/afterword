@@ -1,12 +1,12 @@
 # Afterword
 
 **The apps your Kobo left out.** A reading planner with a Dropbox inbox, a 2,200 Elo chess
-engine, cờ tướng, sudoku and party games, made for e-ink and running inside
+engine, xiangqi, sudoku and party games, made for e-ink and running inside
 [KOReader](https://github.com/koreader/koreader). Tested daily on a Kobo Libra 2.
 
-[Tiếng Việt](README.vi.md) · [Install](#install) · [Release notes](docs/releases/v1.0.0.md)
+[Install](#install) · [Release notes](docs/releases/v1.0.0.md)
 
-![Afterword: eight apps on e-ink — planner, chess, sudoku, cờ tướng, Hold'em, Heads up, caro, Othello](docs/images/hero.png)
+![Afterword: eight apps on e-ink — planner, chess, sudoku, xiangqi, Hold'em, Heads up, gomoku, Othello](docs/images/hero.png)
 
 <sub>Screenshots from KOReader running Afterword's self-tests; every screen is the real plugin.</sub>
 
@@ -17,9 +17,9 @@ engine, cờ tướng, sudoku and party games, made for e-ink and running inside
 | 📖 | **Reading planner** | Shelves with a three-book limit, time left at your own pace, finish-by dates turned into minutes a day, and a one-line nudge when the Kobo wakes. |
 | 📥 | **Dropbox inbox** | Drop a book into Dropbox from your phone; it lands on the Kobo's Next shelf. Works on models where Kobo doesn't offer Dropbox, like the Libra 2. |
 | ♟ | **Chess** | A pure-Lua engine at about 2,200 Elo, measured against Stockfish. Tap a piece or type `nf3`. |
-| 帥 | **Cờ tướng** | Vietnamese/Chinese chess, with an 11-lesson learn mode: every piece, the river and palace, the flying general, check and mate. |
+| 帥 | **Xiangqi** | Chinese chess, with an 11-lesson learn mode: every piece, the river and palace, the flying general, check and mate. |
 | 🔢 | **Sudoku** | Tap a cell, pick numbers around the grid: one number is the answer, several become pencil marks. Hints explain the next step in words. |
-| ⚫ | **Cờ caro · Othello** | Five in a row with tap-to-zoom (and the "chặn hai đầu" rule), and Othello. |
+| ⚫ | **Gomoku · Othello** | Five in a row with tap-to-zoom (and an optional no-blocked-fives rule), and Othello. |
 | 🃏 | **Texas Hold'em** | Against three bots with their own personalities. Play money only. |
 | 🎉 | **Heads up · Guess the link** | Party games: the Kobo on your forehead, page buttons for correct and pass; clue decks, plus new ones written by Claude. |
 
@@ -51,7 +51,7 @@ every few moves to clear ghosting, and the computer thinks in short slices so ta
 - Play as white or black, or two players. Four strengths, from instant to 10 seconds a move.
   The game saves after every move.
 
-The other board games share the same kits: cờ tướng's move generator matches Fairy-Stockfish
+The other board games share the same kits: xiangqi's move generator matches Fairy-Stockfish
 and Othello's matches Edax (move counts to depth 11), and every game has its own self-test.
 
 ## Install
@@ -80,7 +80,7 @@ plugins/afterword.koplugin/   the plugin; one menu entry (Tools → Afterword) o
   afterword/hub.lua           television-style launcher; afterword/apps.lua lists every app
   afterword/ui/               shared kits: drawing (kit), screen layout (screen),
                           boards on squares or intersections (board), background work (thinker)
-  afterword/games/            chess, sudoku, xiangqi (cờ tướng), caro, othello, holdem
+  afterword/games/            chess, sudoku, xiangqi, caro (gomoku), othello, holdem
   afterword/party/            heads up, guess the link
   afterword/planner/          reading planner and Dropbox inbox; afterword/net/ holds the Dropbox client
   afterword/store.lua         saved state, one file per app in settings/afterword/

@@ -1,5 +1,5 @@
 --[[--
-Othello (cờ lật) engine: rules, move generation and search, in plain Lua for LuaJIT.
+Othello engine: rules, move generation and search, in plain Lua for LuaJIT.
 
 The board is a 10×10 mailbox with a wall around the 8×8 playing area: square index =
 rank * 10 + file, files a–h = 1–8, ranks 1–8 from the top (standard Othello notation, so

@@ -1,5 +1,5 @@
 --[[--
-Cờ caro (gomoku): the rules and the computer player. Pure Lua with no KOReader modules, so
+Gomoku (five in a row): the rules and the computer player. Pure Lua with no KOReader modules, so
 the unit tests run it under plain LuaJIT.
 
 Board: 15×15 points. A point is an index i = r * 15 + c + 1, with (c, r) counted from the
@@ -7,7 +7,7 @@ bottom-left and both starting at 0; names run a1 (bottom-left) to o15, h8 is the
 Black (1) moves first, white is 2.
 
 Winning: five or more in a row. An overline (six or more) wins too, as in free-style
-gomoku and in caro as it is played in Vietnam. With `block2` (chặn hai đầu) a line whose
+gomoku. With `block2` (the no-blocked-fives rule, also called the Caro rule) a line whose
 two ends are both blocked by the opponent's stones does not win; the board edge does not
 count as a block.
 
@@ -15,7 +15,7 @@ The computer player:
   - every empty point within two of a stone is a candidate;
   - each candidate gets a score for both players from the shapes it would make in its four
     lines (five, open four, four, open three, three, open two, ...), classified once per
-    line pattern and remembered, so the chặn hai đầu rule is part of every shape;
+    line pattern and remembered, so the no-blocked-fives rule is part of every shape;
   - a five is always played, an opponent's four is always blocked;
   - easy picks among its three best candidates; medium searches 2 plies; hard looks for a
     win by continuous fours (VCF), then searches 4 plies with alpha-beta, iterative
@@ -112,7 +112,7 @@ end
 local Game = {}
 Game.__index = Game
 
--- opts.block2: the chặn hai đầu rule.
+-- opts.block2: the no-blocked-fives rule.
 function AI.newGame(opts)
     local g = setmetatable({ block2 = (opts and opts.block2) and true or false, board = {}, moves = {} }, Game)
     for i = 1, NN do g.board[i] = 0 end
@@ -163,7 +163,7 @@ AI.SHAPE = { NONE = NONE, ONE = ONE, TWO = TWO, OPEN2 = OPEN2, THREE = THREE, OP
 local PARENT = { [OPEN4] = OPEN3, [FOUR] = THREE, [OPEN3] = OPEN2, [THREE] = TWO, [OPEN2] = ONE, [TWO] = ONE }
 
 -- A line pattern is 11 cells around the point (the point itself in the middle), each
--- 0 empty, 1 own, 2 opponent, 3 board edge. Without chặn hai đầu an edge is the same as an
+-- 0 empty, 1 own, 2 opponent, 3 board edge. Without the no-blocked-fives rule an edge is the same as an
 -- opponent's stone, so `wall` is 2; with it, 3. Past the first blocker everything is
 -- treated as that blocker, which keeps the number of patterns small.
 local function lineCode(board, L, col, wall)

@@ -1,5 +1,5 @@
 --[[
-Afterword — a Cờ tướng (Xiangqi) engine in pure Lua, written for LuaJIT (KOReader) and testable
+Afterword — a Xiangqi (Chinese chess) engine in pure Lua, written for LuaJIT (KOReader) and testable
 on desktop. Same design as afterword/games/chess/engine.lua.
 
 Board:  11x14 mailbox. Square = (rank + 2) * 11 + file, file 0..8 (a..i, from red's left),
@@ -914,12 +914,17 @@ function M.status()
     return nil
 end
 
--- Vietnamese notation for a legal move given as text, before it is played: piece letter,
--- file (counted from the mover's right), then "." advance (tấn), "/" retreat (thoái) or
--- "-" sideways (bình), then the file reached or, for straight-moving pieces going up or
--- down, the number of points. Two like pieces on one file are "t" (trước, front) and
--- "s" (sau, back). Examples: P2-5, M8.7, X1.1, Tg5/1, Pt-4.
-local LETTER = { "Tg", "S", "T", "M", "X", "P", "B" }
+-- WXF notation for a legal move given as text, before it is played: the piece letter
+-- (K general, A advisor, E elephant, H horse, R chariot, C cannon, P soldier), the file it
+-- starts on (1-9, counted from the mover's right), then "+" forward, "-" back or "=" sideways,
+-- then for a straight move forward or back the number of points moved, and for a sideways
+-- move or any move of a diagonal piece (A, E, H) the file reached.
+-- Two like pieces on one file: a front/rear marker before the letter takes the place of the
+-- file number, "+" for the front one and "-" for the rear one ("+R=4", "-R+2"). Three or more
+-- (soldiers only) are numbered from the front instead ("1P+1", "2P=6"). Advisors and
+-- elephants keep the file number: which way they move already tells the two apart.
+-- Examples: C2=5, H8+7, R9+1, K5-1, A4+5, +R=4.
+local LETTER = { "K", "A", "E", "H", "R", "C", "P" }
 M.LETTER = LETTER
 function M.notation(text)
     local m = findMove(text)
@@ -930,27 +935,28 @@ function M.notation(text)
     local function num(f) return (c == RED) and (9 - f) or (f + 1) end
     local fwd = (c == RED) and 1 or -1
     local dr = (RANK[to] - RANK[from]) * fwd
-    local s = LETTER[t]
+    local s
     -- Like pieces on the same file, front first.
     local same = {}
-    for r = 0, 9 do
-        local sq = SQ(FILE[from], r)
-        if board[sq] == p then same[#same + 1] = sq end
+    if t ~= ADVISOR and t ~= ELEPHANT then
+        for r = 0, 9 do
+            local sq = SQ(FILE[from], r)
+            if board[sq] == p then same[#same + 1] = sq end
+        end
     end
     if #same >= 2 then
         table.sort(same, function(a, b) return RANK[a] * fwd > RANK[b] * fwd end)
         local idx = 1
         for k, sq in ipairs(same) do if sq == from then idx = k end end
-        if #same == 2 then s = s .. ((idx == 1) and "t" or "s")
-        elseif #same == 3 then s = s .. ((idx == 1) and "t" or ((idx == 2) and "g" or "s"))
-        else s = s .. idx end
+        if #same == 2 then s = ((idx == 1) and "+" or "-") .. LETTER[t]
+        else s = idx .. LETTER[t] end
     else
-        s = s .. num(FILE[from])
+        s = LETTER[t] .. num(FILE[from])
     end
     if dr == 0 then
-        return s .. "-" .. num(FILE[to])
+        return s .. "=" .. num(FILE[to])
     end
-    s = s .. ((dr > 0) and "." or "/")
+    s = s .. ((dr > 0) and "+" or "-")
     if t == ADVISOR or t == ELEPHANT or t == HORSE then
         return s .. num(FILE[to])
     end

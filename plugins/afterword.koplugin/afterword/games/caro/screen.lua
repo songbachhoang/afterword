@@ -1,10 +1,10 @@
 --[[--
-Cờ caro (gomoku) on a 15×15 board, against the Afterword computer or for two players.
+Gomoku (five in a row) on a 15×15 board, against the Afterword computer or for two players.
 
 Tapping: the full board's points are about 5.6 mm apart on a Libra 2, too close to hit
 reliably, so a tap on the full board zooms in: the 7×7 points around the tap fill the
 board panel (about 12 mm apart) and a tap there places the stone. The view then stays
-zoomed, because a game of caro stays in one area: after the computer replies the window
+zoomed, because a game of gomoku stays in one area: after the computer replies the window
 slides to keep both last stones in view, so each move is one tap. The map panel below
 always shows the whole board with a frame around the zoomed part; tapping the map moves
 the frame there. "board" in the hint bar goes back to the full board.
@@ -49,7 +49,7 @@ end
 
 local CaroScreen = BaseScreen:extend{
     name = "afterword_caro",
-    app_title = "afterword · cờ caro",
+    app_title = "afterword · gomoku",
     main_aspect = 1,
 }
 
@@ -227,7 +227,7 @@ function CaroScreen:mainRight()
     return string.format("%s–%s · %d–%d", string.char(97 + z.c), string.char(97 + z.c + Z - 1), z.r + 1, z.r + Z)
 end
 
-local function ruleName(block2) return block2 and "chặn hai đầu" or _("five or more") end
+local function ruleName(block2) return block2 and _("no blocked fives") or _("five or more") end
 
 function CaroScreen:idleTitle() return _("map") end
 function CaroScreen:idleRight() return ruleName(self.game.block2) end
@@ -427,7 +427,7 @@ function CaroScreen:applyMove(i, follow)
     if not self.game:play(i) then return false end
     self.pt = nil
     local g = self.game
-    -- Explain a five that does not count under chặn hai đầu.
+    -- Explain a five that does not count under the no-blocked-fives rule.
     self.note = nil
     if g.block2 and not g.winLine and AI.winLine(g.board, i, false) then
         self.note = _("five blocked at both ends · no win")
@@ -641,7 +641,7 @@ function CaroScreen:openGameMenu()
             self:refresh("status")
         end }
     end
-    self:openMenu("Cờ caro", {
+    self:openMenu(_("Gomoku"), {
         { { text = _("New game · you start"), callback = function() self:newGame("b") end },
           { text = _("New game · afterword starts"), callback = function() self:newGame("w") end } },
         { { text = _("New game · two players"), callback = function() self:newGame("both") end } },

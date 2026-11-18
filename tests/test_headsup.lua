@@ -45,7 +45,7 @@ local function validUtf8(s)
     return true
 end
 
--- Combining accents (U+0300..U+036F) mean decomposed Vietnamese, which fonts stack badly.
+-- Combining accents (U+0300..U+036F) mean decomposed text, which fonts stack badly.
 local function hasCombining(s)
     return s:find("\204[\128-\191]") ~= nil or s:find("\205[\128-\175]") ~= nil
 end
@@ -53,9 +53,9 @@ end
 ---------------------------------------------------------------------------
 -- Decks
 ---------------------------------------------------------------------------
-local ids, langs, total = {}, { en = 0, vi = 0 }, 0
+local ids, langs, total = {}, {}, 0
 local short_decks, bad_utf8, combining, blank, dup_in_deck = {}, {}, {}, {}, {}
-local seen_by_lang = { en = {}, vi = {} }
+local seen_in = {}
 local cross = {}
 for _i, d in ipairs(Decks) do
     if ids[d.id] then table.insert(dup_in_deck, "deck id " .. d.id) end
@@ -68,9 +68,9 @@ for _i, d in ipairs(Decks) do
         if w:match("^%s*$") or w ~= w:gsub("^%s+", ""):gsub("%s+$", "") then table.insert(blank, d.id .. ":" .. w) end
         if uniq[w] then table.insert(dup_in_deck, d.id .. ":" .. w) else n = n + 1 end
         uniq[w] = true
-        local other = seen_by_lang[d.lang][w]
+        local other = seen_in[w]
         if other and other ~= d.id then table.insert(cross, w .. " in " .. other .. " and " .. d.id) end
-        seen_by_lang[d.lang][w] = d.id
+        seen_in[w] = d.id
     end
     if n < 40 then table.insert(short_decks, d.id .. "=" .. n) end
     if not validUtf8(d.title) then table.insert(bad_utf8, d.title) end
@@ -78,17 +78,36 @@ for _i, d in ipairs(Decks) do
     print(string.format("  deck %-10s %-2s %3d  %s", d.id, d.lang, n, d.title))
 end
 check("at least 8 decks", #Decks >= 8, true)
-check("English decks", langs.en >= 6, true)
-check("Vietnamese decks", langs.vi >= 3, true)
+check("every deck is English", langs.en, #Decks)
 check("every deck has >= 40 unique words", table.concat(short_decks, ", "), "")
 check("no duplicate within a deck", table.concat(dup_in_deck, ", "), "")
-check("no word in two decks of one language", table.concat(cross, ", "), "")
+check("no word in two decks", table.concat(cross, ", "), "")
 check("every word and title is valid UTF-8", table.concat(bad_utf8, ", "), "")
-check("Vietnamese is precomposed (NFC)", table.concat(combining, ", "), "")
+check("accented words are precomposed (NFC)", table.concat(combining, ", "), "")
 check("no blank or padded words", table.concat(blank, ", "), "")
-check("only en and vi", langs.en + langs.vi, #Decks)
-check("Vietnamese deck has diacritics", Decks[9].words[1], "Tết Nguyên Đán")
+local function deckById(id)
+    for _i, d in ipairs(Decks) do if d.id == id then return d end end
+end
+check("accents survive in a word", deckById("movies") ~= nil and table.concat(deckById("movies").words, "|"):find("Pokémon", 1, true) ~= nil, true)
 print("  total words: " .. total)
+
+---------------------------------------------------------------------------
+-- Saved settings from older versions
+---------------------------------------------------------------------------
+check("language: nothing saved is English", Game.language(nil, Decks), "en")
+check("language: saved English stays English", Game.language("en", Decks), "en")
+check("language: a saved \"vi\" falls back to English", Game.language("vi", Decks), "en")
+check("language: a saved \"both\" falls back to English", Game.language("both", Decks), "en")
+local function count(set)
+    local n = 0
+    for _k in pairs(set) do n = n + 1 end
+    return n
+end
+check("decks: nothing saved chooses every deck", count(Game.chosen(Decks, nil, "en")), #Decks)
+check("decks: a saved choice is kept", count(Game.chosen(Decks, { "animals", "food" }, "en")), 2)
+check("decks: an empty choice chooses every deck", count(Game.chosen(Decks, {}, "en")), #Decks)
+local old = Game.chosen(Decks, { "vanhoa", "convat" }, "en")
+check("decks: only removed decks saved chooses every deck", old.animals and old.sports, true)
 
 ---------------------------------------------------------------------------
 -- Pool
@@ -96,12 +115,11 @@ print("  total words: " .. total)
 local all = {}
 for _i, d in ipairs(Decks) do all[d.id] = true end
 local en_pool = Game.pool(Decks, all, "en")
-local vi_pool = Game.pool(Decks, all, "vi")
-local both_pool = Game.pool(Decks, all, "both")
-check("pool: both = en + vi", #both_pool, #en_pool + #vi_pool)
-check("pool: only chosen decks", #Game.pool(Decks, { animals = true }, "en"), #Decks[1].words)
-check("pool: chosen deck of the other language is left out", #Game.pool(Decks, { animals = true }, "vi"), 0)
-check("pool entry carries its deck", Game.pool(Decks, { convat = true }, "vi")[1].deck, "convat")
+check("pool: every deck's words", #en_pool, total)
+check("pool: only chosen decks", #Game.pool(Decks, { animals = true }, "en"), #deckById("animals").words)
+check("pool: removed deck ids are ignored", #Game.pool(Decks, { animals = true, convat = true }, "en"), #deckById("animals").words)
+check("pool: a language no deck uses is empty", #Game.pool(Decks, all, "vi"), 0)
+check("pool entry carries its deck", Game.pool(Decks, { sports = true }, "en")[1].deck, "sports")
 
 ---------------------------------------------------------------------------
 -- A round
@@ -134,7 +152,7 @@ check("restarted clock: not over at 60 s", late:isOver(60), false)
 check("restarted clock: over at 65 s", late:isOver(65), true)
 
 -- No repeats within a round, through the whole pool, and the round ends when it runs out.
-local big = Game.new{ entries = both_pool, seconds = 100000, now = 0, rng = lcg(3) }
+local big = Game.new{ entries = en_pool, seconds = 100000, now = 0, rng = lcg(3) }
 local seen, repeats, n = {}, 0, 0
 while big:current() do
     local k = Game.key(big:current())
@@ -144,7 +162,7 @@ while big:current() do
     big:answer(n % 3 ~= 0, n)
 end
 check("no repeats within a round", repeats, 0)
-check("every word dealt once", n, #both_pool)
+check("every word dealt once", n, #en_pool)
 check("round ends when words run out", big.reason, "out")
 check("empty pool ends at once", Game.new{ entries = {}, now = 0 }.reason, "empty")
 

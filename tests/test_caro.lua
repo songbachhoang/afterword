@@ -1,5 +1,5 @@
 -- luacheck: no max line length
--- Cờ caro rules and computer player: wins in all four directions, chặn hai đầu, the
+-- Gomoku rules and computer player: wins in all four directions, no blocked fives, the
 -- computer takes a five and blocks fours, and how long each level takes per move.
 -- Usage: luajit tests/test_caro.lua          (add "selfplay" for a few games between levels)
 package.path = (arg[0]:match("(.*/)") or "./") .. "../plugins/afterword.koplugin/?.lua;" .. package.path
@@ -45,22 +45,22 @@ local wl = position("e5 f6 g7 h8 i9", "a2 a4 a6 a8", nil, "g7").winLine
 check("winning line has the five points", wl and #wl, 5)
 check("winning line runs end to end", wl and (AI.name(wl[1]) .. "-" .. AI.name(wl[5])), "e5-i9")
 
--- Chặn hai đầu: blocked by the opponent at both ends.
+-- No blocked fives: blocked by the opponent at both ends.
 local B2 = { block2 = true }
-check("chặn hai đầu: blocked both ends does not win",
+check("no blocked fives: blocked both ends does not win",
     winner(position("d5 e5 f5 g5 h5", "c5 i5 a1 a3", B2, "h5")), nil)
 check("same line wins without the rule", winner(position("d5 e5 f5 g5 h5", "c5 i5 a1 a3", nil, "h5")), AI.BLACK)
-check("chặn hai đầu: blocked one end wins", winner(position("d5 e5 f5 g5 h5", "c5 a1 a3 a5", B2, "h5")), AI.BLACK)
-check("chặn hai đầu: edge + block wins (edge is no block)",
+check("no blocked fives: blocked one end wins", winner(position("d5 e5 f5 g5 h5", "c5 a1 a3 a5", B2, "h5")), AI.BLACK)
+check("no blocked fives: edge + block wins (edge is no block)",
     winner(position("a5 b5 c5 d5 e5", "f5 k1 k3 k6", B2, "c5")), AI.BLACK)
-check("chặn hai đầu: diagonal blocked both ends",
+check("no blocked fives: diagonal blocked both ends",
     winner(position("e5 f6 g7 h8 i9", "d4 j10 a1 a3", B2, "g7")), nil)
-check("chặn hai đầu: overline blocked both ends does not win",
+check("no blocked fives: overline blocked both ends does not win",
     winner(position("d5 e5 f5 g5 h5 i5", "c5 j5 a1 a3 a5", B2, "f5")), nil)
 local g = position("d5 e5 f5 g5", "c5 a1 a3", B2)
-check("chặn hai đầu: four blocked on one side still threatens", #AI.fivePoints(g, AI.BLACK), 1)
+check("no blocked fives: four blocked on one side still threatens", #AI.fivePoints(g, AI.BLACK), 1)
 g = position("d5 e5 f5 g5", "c5 i5 a1 a3", B2)
-check("chặn hai đầu: four with no winning end is dead", #AI.fivePoints(g, AI.BLACK), 0)
+check("no blocked fives: four with no winning end is dead", #AI.fivePoints(g, AI.BLACK), 0)
 check("the same four is live without the rule", #AI.fivePoints(position("d5 e5 f5 g5", "c5 i5 a1 a3"), AI.BLACK), 1)
 
 -- Shapes.
@@ -105,10 +105,10 @@ g = position("a1 a3 a5 a7 c1 c3 c5", "g7 g8 g9 h6 i6 j6")
 local pick = think(g, 3)
 g:play(AI.parse(pick))
 check("hard: makes an unstoppable four (" .. pick .. ")", #AI.fivePoints(g, AI.WHITE) >= 2, true)
--- Chặn hai đầu: a dead four needs no block. Black: c5 blocked by white at b5 and h5 ...
+-- No blocked fives: a dead four needs no block. Black: c5 blocked by white at b5 and h5 ...
 g = position("c5 d5 e5 f5 a15", "b5 h5 k10 k11", B2)
-check("chặn hai đầu: black's four has no live point", #AI.fivePoints(g, AI.BLACK), 0)
-check("chặn hai đầu: hard does not block the dead point g5", think(g, 3) ~= "g5", true)
+check("no blocked fives: black's four has no live point", #AI.fivePoints(g, AI.BLACK), 0)
+check("no blocked fives: hard does not block the dead point g5", think(g, 3) ~= "g5", true)
 
 -- Time per move: each level plays a whole game against itself from the same opening.
 local function clock() return os.clock() end
@@ -163,7 +163,7 @@ if arg[1] == "selfplay" then
         for _b, block2 in ipairs({ false, true }) do
             local w, n, worst = playGame(pair[1], pair[2], block2)
             print(string.format("black L%d vs white L%d%s: winner %s after %d moves, slowest move %.0f ms",
-                pair[1], pair[2], block2 and " (chặn hai đầu)" or "", tostring(w), n, worst * 1000))
+                pair[1], pair[2], block2 and " (no blocked fives)" or "", tostring(w), n, worst * 1000))
         end
     end
 end

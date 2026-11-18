@@ -111,7 +111,7 @@ return function(T)
             local new = T.current:doSync()
             T:check("two books downloaded, the .md skipped", new and #new == 2, new and #new)
             local inbox = Inbox.dir(T.current.store)
-            local fh = io.open(inbox .. "/Ba người lính ngự lâm.epub", "rb")
+            local fh = io.open(inbox .. "/Les Misérables.epub", "rb")
             local content = fh and fh:read("*a")
             if fh then fh:close() end
             T:check("Vietnamese file name downloads intact", content == "PK fake epub two")

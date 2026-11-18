@@ -1,5 +1,5 @@
 --[[--
-Cờ lật · Othello against the Afterword engine, or two players on one device, on the shared
+Othello against the Afterword engine, or two players on one device, on the shared
 Afterword screen and board kits.
 
 Tap a square to play there. Passes happen by themselves and are announced in the prompt.
@@ -29,7 +29,7 @@ local BLACK_DISC, WHITE_DISC = "●", "○"
 
 local OthelloScreen = BaseScreen:extend{
     name = "afterword_othello",
-    app_title = "afterword · cờ lật",
+    app_title = "afterword · othello",
     main_aspect = 1,
 }
 
@@ -338,7 +338,7 @@ function OthelloScreen:openGameMenu()
             self:refresh("status")
         end }
     end
-    self:openMenu(_("Cờ lật · Othello"), {
+    self:openMenu(_("Othello"), {
         { { text = _("New game as black"), callback = function() self:newGame("b") end },
           { text = _("New game as white"), callback = function() self:newGame("w") end } },
         { { text = _("New game, two players"), callback = function() self:newGame("both") end } },

@@ -25,7 +25,7 @@ magick -size 1600x230 xc:"$paper" \
     -font "$serif" -pointsize 76 -fill '#1b1813' -gravity north -annotate +0+34 'Afterword' \
     -font "$sans" -pointsize 34 -fill '#1b1813' -annotate +0+138 'The apps your Kobo left out.' \
     -pointsize 22 -fill '#5a5347' -annotate +0+190 \
-    'A reading planner with a Dropbox inbox, a 2,200 Elo chess engine, cờ tướng, sudoku and party games. Made for e-ink, inside KOReader.' \
+    'A reading planner with a Dropbox inbox, a 2,200 Elo chess engine, xiangqi, sudoku and party games. Made for e-ink, inside KOReader.' \
     "$work/head.png"
 magick "$work/head.png" \( "$work/grid.png" -gravity center -background "$paper" -extent 1600x \) \
     -append +repage -bordercolor "$paper" -border 0x24 -depth 8 docs/images/hero.png
@@ -38,7 +38,7 @@ magick montage $(for a in "${four[@]}"; do echo "$work/$a.png"; done) -tile 2x2 
 magick -size 1280x640 xc:"$paper" \
     -font "$serif" -pointsize 96 -fill '#1b1813' -gravity west -annotate +70-120 'Afterword' \
     -font "$sans" -pointsize 40 -annotate +72-10 'The apps your Kobo' -annotate +72+42 'left out.' \
-    -pointsize 24 -fill '#5a5347' -annotate +72+130 'Planner · Dropbox inbox · chess · cờ tướng' \
+    -pointsize 24 -fill '#5a5347' -annotate +72+130 'Planner · Dropbox inbox · chess · xiangqi' \
     -annotate +72+166 'sudoku · party games · for KOReader' \
     \( "$work/four.png" \) -gravity east -geometry +60+0 -composite -depth 8 docs/images/social.png
 magick identify docs/images/hero.png docs/images/social.png
