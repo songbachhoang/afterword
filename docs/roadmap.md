@@ -25,8 +25,8 @@ private until we decide to open it.
 | 8 | Thu Nov 5 | Heads up: Kobo on your forehead, page buttons for correct / pass | built |
 | 9 | Fri Nov 6 | Guess the link: clue decks, and new decks written by Claude | built |
 | 10 | Sat Nov 7 | Texas Hold'em vs three bot personalities | built |
-| 11 | Sun Nov 8 | Family calendar (shared Google Calendar, read-only first) | to confirm |
-| 12 | Mon Nov 9 | Top 3 today (or Google Tasks) | to confirm |
+| 11 | Sun Nov 8 | Family calendar: any iCal feed (Google, iCloud, Outlook), today / tomorrow / 7 / 30 days, works offline | built |
+| 12 | Mon Nov 9 | Top 3 today: three slots, tick by tapping, unfinished ones carry over, today's events underneath | built |
 | 13 | Tue Nov 10 | Today on the sleep screen: tonight's reading, events, top 3 | to confirm |
 | 14 | Wed Nov 11 | A yes button for Claude Code, and the recap | to confirm |
 
@@ -43,7 +43,7 @@ private until we decide to open it.
 | Oct 29 | Create the Dropbox app (for post 3) |
 | Nov 5 | A Claude API key with a spending limit (Guess the link's Claude decks) |
 | Nov 5 | Go public: create the GitHub repo, push, add the `koreader-plugin` topic (so AppStore lists Afterword), upload `docs/images/social.png` as the social preview, push tag `v1.0.0`. Release notes: docs/releases/v1.0.0.md |
-| Nov 7 | Family calendar: which Google calendar; to-do: Google Tasks or your own top-3 app |
+| Nov 7 | Family calendar: decided — secret iCal address in `afterword-calendars.txt` (Google's sign-in for TVs and e-readers doesn't allow Calendar or Tasks); to-do: Afterword's own Top 3 |
 
 ## Limits that shape the list
 - No background work or notifications: syncing happens when the Kobo wakes or the app opens.

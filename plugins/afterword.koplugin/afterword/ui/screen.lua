@@ -218,12 +218,12 @@ end
 ---------------------------------------------------------------------------
 -- Dialogs
 ---------------------------------------------------------------------------
--- Ask for a line of text; callback(text) runs on the default button.
-function BaseScreen:askText(title, hint, button, callback)
+-- Ask for a line of text; callback(text) runs on the default button. `input` pre-fills it.
+function BaseScreen:askText(title, hint, button, callback, input)
     local dialog
     dialog = InputDialog:new{
         title = title,
-        input = "",
+        input = input or "",
         input_hint = hint,
         buttons = { {
             { text = _("Cancel"), id = "close", callback = function() UIManager:close(dialog) end },

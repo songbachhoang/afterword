@@ -220,6 +220,26 @@ function Kit.paintHint(bb, m, r, badge, items)
     return zones
 end
 
+-- Text split into lines no wider than w; "\n" starts a new line. A word wider than w gets a
+-- line of its own (drawText cuts it with maxw).
+function Kit.wrap(f, text, w)
+    local lines = {}
+    for para in (text .. "\n"):gmatch("([^\n]*)\n") do
+        local line = ""
+        for word in para:gmatch("%S+") do
+            local try = (line == "") and word or (line .. " " .. word)
+            if line == "" or Kit.textWidth(f, try) <= w then
+                line = try
+            else
+                table.insert(lines, line)
+                line = word
+            end
+        end
+        table.insert(lines, line)
+    end
+    return lines
+end
+
 -- Lowercase and strip accents, so "cafe" finds "Café" and people can type without
 -- accents on the on-screen keyboard.
 local FOLD = {}

@@ -26,8 +26,8 @@ return {
         { id = "headsup", section = "cards", title = _("Heads up"), module = "afterword/party/headsup/screen" },
         { id = "guess", section = "cards", title = _("Guess the link"), module = "afterword/party/guess/screen" },
 
-        { id = "calendar", section = "day", title = _("Family calendar"), soon = "nov 8" },
-        { id = "top3", section = "day", title = _("Top 3 today"), soon = "nov 9" },
+        { id = "calendar", section = "day", title = _("Family calendar"), module = "afterword/day/calendar_screen" },
+        { id = "top3", section = "day", title = _("Top 3 today"), module = "afterword/day/top3_screen" },
         { id = "today", section = "day", title = _("Today on the sleep screen"), soon = "nov 10" },
 
         { id = "claudecode", section = "ai", title = _("Claude Code remote"), soon = "nov 11" },
