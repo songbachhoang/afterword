@@ -114,6 +114,13 @@ function Agenda.nowUtc(home, t, offset)
     return Tz.toUtc(home, t)
 end
 
+-- True when the device clock is clearly unset (a Kobo whose battery ran flat restarts in 2012).
+function Agenda.clockLooksWrong(t)
+    return os.date("*t", t or os.time()).year < 2025
+end
+
+Agenda.CLOCK_WARNING = "the Kobo's clock is wrong · turn Wi-Fi on to set it"
+
 function Agenda.today(home, utc)
     return floor(Tz.toCivil(home, utc) / 86400)
 end

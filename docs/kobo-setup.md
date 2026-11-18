@@ -73,12 +73,12 @@ GitHub release carries.
   `.kobo/books`, long-press it → Set as HOME folder.
 - **Book metadata location** (Settings → Document): choose KOReader's own settings folder, so
   KOReader doesn't put a `.sdr` folder next to every book inside Kobo's folders.
-- **Checkerboard menu icons (Libra 2 and other Mk7 Kobos).** With book covers showing in the
-  file browser, KOReader marks it as an image screen, and menus opened over it inherit the
-  e-ink controller's hardware dithering, which turns the icons' gray edges into a checkerboard.
-  Fix: More tools → Developer options → **Disable HW dithering** (setting `dev_no_hw_dither`),
-  then restart KOReader. KOReader falls back to software dithering, so covers and pictures in
-  books still look right. ("Avoid mandatory black flashes in UI" is unrelated.)
+- **Every icon is a checkerboard square.** That square is KOReader's stand-in for an icon it
+  couldn't load, and it means the icon files are gone from `.adds/koreader/resources/icons/`.
+  On my Libra 2, Kobo's library had scanned KOReader's folder before the line above was in
+  place, listed its 114 icon, picture and licence files as books, and removing those entries
+  deleted the files. KOReader's `crash.log` shows `Failed to render SVG image file`. Fix: copy
+  `resources/` from the KOReader release zip back onto the Kobo, then restart KOReader.
 - **Clock:** if the Kobo's battery ran flat, its clock may reset (mine showed 2012). Connect
   to Wi-Fi once to set it; reading stats and spaced-repetition dates depend on it.
 

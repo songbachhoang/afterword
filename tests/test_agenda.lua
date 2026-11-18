@@ -63,6 +63,8 @@ check("12-hour clock, on the hour", Agenda.clock(Tz.civil(2026, 1, 1, 0, 0), tru
 check("age: minutes", Agenda.ageText(600), "updated 10 min ago")
 check("age: hours", Agenda.ageText(3 * 3600), "updated 3 h ago")
 check("age: days", Agenda.ageText(3 * 86400), "updated 3 days ago")
+check("clock reset to 2012 is caught", Agenda.clockLooksWrong(os.time{ year = 2012, month = 6, day = 15, hour = 12 }), true)
+check("today's clock is fine", Agenda.clockLooksWrong(os.time{ year = 2026, month = 11, day = 18, hour = 12 }), false)
 
 ---------------------------------------------------------------------------
 -- Views and grouping

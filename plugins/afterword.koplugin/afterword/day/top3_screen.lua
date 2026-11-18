@@ -90,6 +90,7 @@ end
 ---------------------------------------------------------------------------
 function Top3Screen:promptText()
     if self.note then return self.note end
+    if Agenda.clockLooksWrong() then return _(Agenda.CLOCK_WARNING) end
     local filled = Top3.filledCount(self.state)
     if filled == 0 then return _("what would make today a good day? · tap a slot") end
     local done = Top3.doneCount(self.state)

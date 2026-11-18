@@ -86,6 +86,7 @@ end
 
 function CalendarScreen:promptText()
     if self.note then return self.note end
+    if Agenda.clockLooksWrong() then return _(Agenda.CLOCK_WARNING) end
     if self.cfg.problems[1] then return Agenda.CONFIG_NAME .. " " .. self.cfg.problems[1] end
     if #self.cfg.calendars == 0 then return _("add a calendar · tap setup below") end
     local err = self:firstError()
