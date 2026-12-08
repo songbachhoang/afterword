@@ -1,0 +1,29 @@
+name: Request an app
+description: Ask for a new Afterword app for your Kobo. Vote for others' requests with 👍.
+title: "App: "
+labels: ["app-request"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for asking. Before you write, check the [most-wanted requests](../issues?q=is%3Aissue+is%3Aopen+label%3Aapp-request+sort%3Areactions-%2B1-desc): if yours is there, a 👍 on it counts as a vote.
+  - type: input
+    id: app
+    attributes:
+      label: The app, in a few words
+      placeholder: "Solitaire · vocabulary flashcards from my highlights · a Go board"
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: When would you use it?
+      description: A moment from your day helps more than a feature list.
+      placeholder: "In bed, ten minutes before I read, I'd like to…"
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Your e-reader (optional)
+      placeholder: "Kobo Libra 2 · Kobo Clara BW · PocketBook…"

@@ -15,6 +15,11 @@ M.ALL = { "hub", "planner", "chess", "sudoku", "xiangqi", "caro", "othello", "ho
 
 function M.run(outdir)
     require("afterword/store").deleteAll()
+    -- Every app on the shelf, so each suite can open its app; the hub suite tests the store.
+    local Shelf = require("afterword/shelf")
+    local store, shelf = require("afterword/shop/shop").open()
+    for _, a in ipairs(require("afterword/apps").apps) do Shelf.add(store, shelf, a.id) end
+    Shelf.markSeen(store)
     local T = Harness.new(outdir)
     T.hub = require("afterword/hub"):new{}
     UIManager:show(T.hub)

@@ -88,7 +88,7 @@ function CalendarScreen:promptText()
     if self.note then return self.note end
     if Agenda.clockLooksWrong() then return _(Agenda.CLOCK_WARNING) end
     if self.cfg.problems[1] then return Agenda.CONFIG_NAME .. " " .. self.cfg.problems[1] end
-    if #self.cfg.calendars == 0 then return _("add a calendar · tap setup below") end
+    if #self.cfg.calendars == 0 then return _("add a calendar · tap refresh to use your phone") end
     local err = self:firstError()
     if err then return err end
     local now, today = self:now(), self:today()
@@ -154,12 +154,9 @@ end
 
 function CalendarScreen:setupText()
     local path = self.ctx.config_path:gsub("^/mnt/onboard/", "")
-    return _("Add your family's calendars:") .. "\n\n"
-        .. _("1. Google Calendar, on a computer: Settings → your calendar → Integrate calendar → copy the \"Secret address in iCal format\".") .. "\n"
-        .. _("2. Connect the Kobo by USB and open") .. " " .. path .. " " .. _("at the top of the drive.") .. "\n"
-        .. _("3. Add a line:  Family = the address") .. "\n"
-        .. _("4. Eject, open the calendar and tap refresh.") .. "\n\n"
-        .. _("iCloud and Outlook calendars work too · the file explains how.")
+    return _("Add your family's calendars from your phone: tap refresh, scan the code, and paste each calendar's secret iCal address.") .. "\n\n"
+        .. _("Google Calendar: Settings → your calendar → Integrate calendar → \"Secret address in iCal format\". iCloud and Outlook calendars work too.") .. "\n\n"
+        .. _("Or over USB: open") .. " " .. path .. " " .. _("at the top of the Kobo's drive and add a line:  Family = the address")
 end
 
 function CalendarScreen:paintText(bb, area, text, color)
@@ -261,7 +258,7 @@ end
 
 function CalendarScreen:refreshCalendars()
     if #self.cfg.calendars == 0 then
-        self:showSetup()
+        self:setupFromPhone()
         return
     end
     NetworkMgr:runWhenOnline(function() self:doRefresh() end)
@@ -277,6 +274,21 @@ end
 
 function CalendarScreen:showSetup()
     UIManager:show(InfoMessage:new{ text = self:setupText() })
+end
+
+-- Phone setup (afterword/phone/) writes the calendar file; reload it when that screen closes.
+function CalendarScreen:setupFromPhone()
+    local screen = require("afterword/phone/screen"):new{
+        form = require("afterword/phone/forms").calendar,
+        on_close = function()
+            self:load()
+            self.note = nil
+            self:refresh("all")
+            if #self.cfg.calendars > 0 then NetworkMgr:runWhenOnline(function() self:doRefresh() end) end
+        end,
+    }
+    UIManager:show(screen)
+    return screen
 end
 
 ---------------------------------------------------------------------------
@@ -321,6 +333,7 @@ end
 function CalendarScreen:onPrompt()
     self:openMenu(_("Family calendar"), {
         { { text = _("Refresh now"), callback = function() self:refreshCalendars() end } },
+        { { text = _("Add or change calendars from your phone"), callback = function() self:setupFromPhone() end } },
         { { text = _("How to add a calendar"), callback = function() self:showSetup() end } },
         { { text = _("Back to Afterword"), callback = function() self:onClose() end } },
     })

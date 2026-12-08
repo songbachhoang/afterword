@@ -360,6 +360,8 @@ function PlannerScreen:onHint(id)
             { { text = linked and _("Unlink Dropbox") or _("Link Dropbox"), callback = function()
                 if linked then self:unlinkDropbox() else self:linkDropbox() end
             end } },
+            { { text = linked and _("Link Dropbox again from your phone") or _("Link Dropbox from your phone"),
+                callback = function() self:linkFromPhone() end } },
             { { text = _("Check Dropbox inbox now"), callback = function() self:syncInbox() end } },
             { { text = (Nudge.enabled(self.store) and "● " or "○ ") .. _("Nudge when the Kobo wakes"), callback = function()
                 self.store:saveSetting("nudge", not Nudge.enabled(self.store))
@@ -440,6 +442,16 @@ function PlannerScreen:linkDropbox()
             if k ~= "" then start(k) end
         end)
     end
+end
+
+-- Phone setup (afterword/phone/): the app key and Dropbox's code are pasted on the phone.
+function PlannerScreen:linkFromPhone()
+    local screen = require("afterword/phone/screen"):new{
+        form = require("afterword/phone/forms").dropbox,
+        on_close = function() self:refresh("all") end,
+    }
+    UIManager:show(screen)
+    return screen
 end
 
 function PlannerScreen:askCode(verifier)

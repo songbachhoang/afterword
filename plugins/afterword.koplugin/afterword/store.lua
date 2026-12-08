@@ -44,6 +44,16 @@ function Store.open(app_id)
     return open_stores[app_id]
 end
 
+-- The file names in the saves folder (none if it doesn't exist yet).
+function Store.names()
+    local names, d = {}, dir()
+    if lfs.attributes(d, "mode") ~= "directory" then return names end
+    for name in lfs.dir(d) do
+        if name ~= "." and name ~= ".." then table.insert(names, name) end
+    end
+    return names
+end
+
 function Store.deleteAll()
     open_stores = {}
     local d = dir()

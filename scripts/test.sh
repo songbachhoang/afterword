@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Runs every check that needs no KOReader: syntax and lint of all Lua files, the unit tests,
-# and the Wi-Fi install against a fake Kobo.
+# and the Wi-Fi and double-click installs against a fake Kobo.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -28,3 +28,6 @@ done
 
 echo "== install over Wi-Fi (fake Kobo)"
 bash tests/install_wifi.sh
+
+echo "== double-click installers (fake Kobo)"
+bash tests/install_installer.sh

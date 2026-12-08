@@ -29,6 +29,15 @@ private until we decide to open it.
 | 12 | Mon Nov 9 | Top 3 today: three slots, tick by tapping, unfinished ones carry over, today's events underneath | built |
 | 13 | Tue Nov 10 | Today on the sleep screen: tonight's reading, Top 3 and the calendar, redrawn as the Kobo sleeps; tomorrow after 6 pm | built |
 
+## Launch: from download to first app
+- [x] **Double-click installer** (Mac, Windows, Linux) in `Afterword-for-Kobo.zip`: copies, verifies, adds the home-screen shortcut, keeps KOReader out of the Kobo library, ejects. Windows not yet run on a real PC.
+- [x] **The store:** your shelf in the launcher; every app with a page, a screenshot and one-tap **get**.
+- [x] **Phone setup:** calendar addresses, the Claude key and the Dropbox sign-in pasted on the phone, served by the Kobo on home Wi-Fi.
+- [x] **Request an app:** a GitHub issue form, votes by 👍, the five most-wanted on the Kobo.
+- [ ] On the real Kobo: the store, phone setup with a real calendar, the sleep screen, Dropbox.
+- [ ] Afterword's own Dropbox app, so linking needs no developer console (create it once; `DROPBOX_APP_KEY` in `afterword/config.lua`).
+- [ ] Go public, then film the launch post.
+
 ## Each day
 1. Install on the Kobo: `scripts/install.sh <kobo-ip>` over Wi-Fi (or no address, over USB).
 2. Play it on the device; fix what feels wrong.

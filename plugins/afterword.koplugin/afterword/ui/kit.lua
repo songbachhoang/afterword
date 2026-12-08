@@ -240,6 +240,26 @@ function Kit.wrap(f, text, w)
     return lines
 end
 
+-- A QR code for `text`, centred in a square of side `size` at (x, y), with the white margin
+-- phone cameras need. Returns false if the text can't be encoded.
+function Kit.paintQR(bb, x, y, size, text)
+    local ok, _res, matrix, n = pcall(require("ffi/qrencode").qrcode, text)
+    if not ok or not matrix then return false end
+    local cell = math.floor(size / (n + 8))   -- four cells of margin on each side
+    if cell < 1 then return false end
+    local side = cell * (n + 8)
+    local ox, oy = x + math.floor((size - side) / 2), y + math.floor((size - side) / 2)
+    bb:paintRect(ox, oy, side, side, Kit.WHITE)
+    for r = 1, n do
+        for c = 1, n do
+            if matrix[(r - 1) * n + c] >= 0 then   -- as in KOReader's QRWidget: negative is white
+                bb:paintRect(ox + (c + 3) * cell, oy + (r + 3) * cell, cell, cell, Kit.BLACK)
+            end
+        end
+    end
+    return true
+end
+
 -- Lowercase and strip accents, so "cafe" finds "Café" and people can type without
 -- accents on the on-screen keyboard.
 local FOLD = {}

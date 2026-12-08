@@ -1,12 +1,13 @@
 # Afterword
 
-**The apps your Kobo left out.** A reading planner with a Dropbox inbox, a 2,200 Elo chess
-engine, xiangqi, sudoku and party games, made for e-ink and running inside
-[KOReader](https://github.com/koreader/koreader). Tested daily on a Kobo Libra 2.
+**The apps your Kobo left out.** Twelve apps for e-ink, from a reading planner and a family
+calendar to a 2,200 Elo chess engine and party games, running inside
+[KOReader](https://github.com/koreader/koreader). Pick the ones you want from a small store on
+the Kobo, set them up from your phone, and ask for the next one. Tested daily on a Kobo Libra 2.
 
-[Install](#install) · [Release notes](docs/releases/v1.0.0.md)
+[Install](#install) · [Request an app](https://github.com/songbachhoang/afterword/issues/new?template=app-request.yml) · [Release notes](docs/releases/v1.0.0.md)
 
-![Afterword: eight apps on e-ink — planner, chess, sudoku, xiangqi, Hold'em, Heads up, gomoku, Othello](docs/images/hero.png)
+![Afterword on e-ink: the store, reading planner, family calendar, Today sleep screen, chess, sudoku, gomoku and phone setup](docs/images/hero.png)
 
 <sub>Screenshots from KOReader running Afterword's self-tests; every screen is the real plugin.</sub>
 
@@ -59,18 +60,38 @@ and Othello's matches Edax (move counts to depth 11), and every game has its own
 
 ## Install
 
-You need a Kobo (or any device) running KOReader. On a Kobo, that means firmware 4.x with
-KOReader and NickelMenu; [docs/kobo-setup.md](docs/kobo-setup.md) walks through it.
+You need a Kobo (or any device) running KOReader. No KOReader yet? Follow
+[KOReader's guide for Kobo](https://github.com/koreader/koreader/wiki/Installation-on-Kobo-devices),
+or [docs/kobo-setup.md](docs/kobo-setup.md).
+
+1. Download **`Afterword-for-Kobo.zip`** from [Releases](https://github.com/songbachhoang/afterword/releases/latest) and unzip it.
+2. Plug in the Kobo and tap Connect.
+3. Double-click **Install Afterword** (`.command` on a Mac, `.bat` on Windows,
+   `install-afterword-linux.sh` on Linux). It copies Afterword, checks every file, adds
+   Afterword to the Kobo's home-screen menu when NickelMenu is there, and ejects the Kobo.
+4. Unplug, open KOReader, then Afterword. The store opens: tap **get** on the apps you want.
+
+Other ways in:
 
 - **From the Kobo:** install the [AppStore plugin](https://github.com/omer-faruq/appstore.koplugin),
   search for Afterword and tap Install. AppStore also offers each new release as an update.
-- **By hand:** download `afterword.koplugin.zip` from Releases, unzip it and copy the
-  `afterword.koplugin` folder into `.adds/koreader/plugins/` on the Kobo.
+- **By hand:** copy the `afterword.koplugin` folder from the zip into `.adds/koreader/plugins/`
+  on the Kobo. Never drag a whole `.adds` folder: that can replace KOReader.
 - **From a clone:** `scripts/install.sh` copies over USB, or `scripts/install.sh <kobo-ip>`
-  over Wi-Fi with KOReader's SSH server on. Both check every file
-  ([docs/kobo-setup.md](docs/kobo-setup.md)).
+  over Wi-Fi with KOReader's SSH server on ([docs/kobo-setup.md](docs/kobo-setup.md)).
 
-Then restart KOReader and open **Tools → More tools → Afterword**.
+## The store, phone setup and requests
+
+- **The store.** Every app ships inside the plugin (under 1 MB), so **get** puts an app on
+  your shelf at once, with no download and no Wi-Fi. Each app has a page with a screenshot and
+  what it needs. Taking an app off the shelf keeps its saved games.
+- **Set up from your phone.** Calendar addresses, a Claude key and the Dropbox sign-in are long
+  strings no one wants to type on e-ink. The Kobo shows a QR code; your phone opens a small page
+  the Kobo serves on your home Wi-Fi, you paste, and it's saved on the Kobo. The page needs a
+  random address from the QR code, refuses after 20 wrong tries, and closes after five minutes
+  or when you leave the screen. It is plain HTTP on your own network, so use it at home.
+- **Request an app.** Scan the code on the Kobo (or use the link above) to ask for an app, or to
+  vote with a 👍 on someone else's. The Kobo shows the five most-wanted.
 
 To release: set `version` in `plugins/afterword.koplugin/_meta.lua`, write
 `docs/releases/v<version>.md`, commit, and push the matching tag (`v1.1.0`). CI runs the
@@ -80,7 +101,10 @@ tests and publishes `afterword.koplugin.zip` with those notes.
 
 ```
 plugins/afterword.koplugin/   the plugin; one menu entry (Tools → Afterword) opens the launcher
-  afterword/hub.lua           television-style launcher; afterword/apps.lua lists every app
+  afterword/hub.lua           television-style launcher (your shelf); afterword/apps.lua lists every app
+  afterword/shop/             the store, app pages and request an app; afterword/shelf.lua is your shelf
+  afterword/phone/            phone setup: the QR screen, the small page the Kobo serves, its forms
+  afterword/shots/            one screenshot per app for the store (scripts/shop-shots.sh)
   afterword/ui/               shared kits: drawing (kit), screen layout (screen),
                           boards on squares or intersections (board), background work (thinker)
   afterword/games/            chess, sudoku, xiangqi, caro (gomoku), othello, holdem
@@ -90,6 +114,7 @@ plugins/afterword.koplugin/   the plugin; one menu entry (Tools → Afterword) o
   afterword/dev/              self-test and board gallery, never installed or packaged
 tests/                    unit tests: move generation (perft), notation, planner rules, each game
 tools/                    UCI front end, Stockfish match runner, fake Dropbox for tests
+installer/                the double-click installers in Afterword-for-Kobo.zip
 scripts/                  test, install, package and screenshot scripts
 docs/                     engine notes, Kobo setup, roadmap, product notes
 ```

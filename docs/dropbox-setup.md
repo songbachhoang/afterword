@@ -20,6 +20,10 @@ Afterword signs in with Dropbox's PKCE method, so it needs an app key but no sec
 
 ## 2. Link the Kobo (once)
 
+Easiest, from your phone: **Afterword → Reading planner → menu → Link Dropbox from your phone**.
+Scan the code; on the page that opens, paste the app key, sign in to Dropbox, tap **Allow**, and
+paste the code Dropbox shows. Or on the Kobo itself:
+
 1. On the Kobo: **Afterword → Reading planner → menu → Link Dropbox**, and type the app key.
 2. Scan the QR code with your phone, sign in to Dropbox, tap **Allow**.
 3. Dropbox shows a code. Tap the QR screen on the Kobo and type the code.

@@ -1,8 +1,10 @@
 name: release
 
-# Pushing a tag like v0.2.0 runs the tests and publishes afterword.koplugin.zip as a GitHub
-# release. KOReader's AppStore plugin installs and updates Afterword from that file, and offers
-# an update when the tag is newer than the version in _meta.lua on the device.
+# Pushing a tag like v0.2.0 runs the tests and publishes a GitHub release with two files:
+# - afterword.koplugin.zip: KOReader's AppStore plugin installs and updates Afterword from it,
+#   and offers an update when the tag is newer than the version in _meta.lua on the device.
+# - Afterword-for-Kobo.zip: the plugin plus double-click installers (installer/) for people
+#   installing from a computer over USB.
 on:
   push:
     tags: ["v*"]
@@ -35,4 +37,5 @@ jobs:
         run: |
           notes=docs/releases/$GITHUB_REF_NAME.md
           if [ -f "$notes" ]; then set -- --notes-file "$notes"; else set -- --generate-notes; fi
-          gh release create "$GITHUB_REF_NAME" dist/afterword.koplugin.zip --title "Afterword $GITHUB_REF_NAME" "$@"
+          gh release create "$GITHUB_REF_NAME" dist/afterword.koplugin.zip dist/Afterword-for-Kobo.zip \
+            --title "Afterword $GITHUB_REF_NAME" "$@"

@@ -580,6 +580,7 @@ function GuessScreen:openGuessMenu()
         end
         table.insert(rows, { { text = self:apiKey() and _("Change Claude API key") or _("Claude API key"),
                                callback = function() self:askKey() end } })
+        table.insert(rows, { { text = _("Claude API key from your phone"), callback = function() self:keyFromPhone() end } })
         if self:apiKey() then
             table.insert(rows, { { text = _("Remove Claude API key from this Kobo"), callback = function()
                 self.store:delSetting("api_key")
@@ -614,7 +615,7 @@ function GuessScreen:askKey(after)
         title = _("Claude API key"),
         description = _("Paste a key from console.anthropic.com. It is stored on this Kobo "
             .. "(settings/afterword/guess.lua) and only ever sent to Anthropic. "
-            .. "Use a key with a low monthly spending limit."),
+            .. "Use a key with a low monthly spending limit. Easier: menu → Claude API key from your phone."),
         input = "",
         input_hint = "sk-ant-…",
         buttons = { {
@@ -629,6 +630,16 @@ function GuessScreen:askKey(after)
     UIManager:show(dialog)
     dialog:onShowKeyboard()
     return dialog
+end
+
+-- Phone setup (afterword/phone/): paste the key on the phone instead of typing it here.
+function GuessScreen:keyFromPhone()
+    local screen = require("afterword/phone/screen"):new{
+        form = require("afterword/phone/forms").claude,
+        on_close = function() self:refresh("all") end,
+    }
+    UIManager:show(screen)
+    return screen
 end
 
 function GuessScreen:newDeck()

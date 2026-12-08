@@ -3,6 +3,10 @@
 Notes from setting up a Kobo Libra 2 (firmware 4.38). Check your own device's model and
 firmware first: Settings → Device information.
 
+Once KOReader runs, installing Afterword is one step: unzip `Afterword-for-Kobo.zip` from the
+latest release and double-click **Install Afterword**. It also does the NickelMenu shortcut and
+the library setting below for you.
+
 ## Before you start
 
 - **Firmware must be 4.x.** NickelMenu, the launcher used here, does not support Kobo

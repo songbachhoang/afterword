@@ -28,9 +28,8 @@ local function randomBytes(n)
         fh:close()
         if s and #s == n then return s end
     end
-    local out = {}
-    for i = 1, n do out[i] = string.char(math.random(0, 255)) end
-    return table.concat(out)
+    -- A guessable PKCE secret would be worse than no link at all.
+    error("no /dev/urandom: can't make a safe Dropbox link")
 end
 
 function Inbox.config(store)
