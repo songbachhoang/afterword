@@ -5,7 +5,7 @@ calendar to a 2,200 Elo chess engine and party games, running inside
 [KOReader](https://github.com/koreader/koreader). Pick the ones you want from a small store on
 the Kobo, set them up from your phone, and ask for the next one. Tested daily on a Kobo Libra 2.
 
-[Install](#install) · [Request an app](https://github.com/songbachhoang/afterword/issues/new?template=app-request.yml) · [Release notes](docs/releases/v1.0.0.md)
+[Install](#install) · [Request an app](https://github.com/songbachhoang/afterword/issues/new?template=app-request.yml) · [Release notes](docs/releases/v1.1.0.md)
 
 ![Afterword on e-ink: the store, reading planner, family calendar, Today sleep screen, chess, sudoku, gomoku and phone setup](docs/images/hero.png)
 

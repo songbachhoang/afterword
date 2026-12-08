@@ -36,7 +36,8 @@ private until we decide to open it.
 - [x] **Request an app:** a GitHub issue form, votes by 👍, the five most-wanted on the Kobo.
 - [ ] On the real Kobo: the store, phone setup with a real calendar, the sleep screen, Dropbox.
 - [ ] Afterword's own Dropbox app, so linking needs no developer console (create it once; `DROPBOX_APP_KEY` in `afterword/config.lua`).
-- [ ] Go public, then film the launch post.
+- [x] Go public (v1.1.0, Dec 8).
+- [ ] Film the launch post.
 
 ## Each day
 1. Install on the Kobo: `scripts/install.sh <kobo-ip>` over Wi-Fi (or no address, over USB).
@@ -50,7 +51,7 @@ private until we decide to open it.
 |---|---|
 | Oct 29 | Create the Dropbox app (for post 3) |
 | Nov 5 | A Claude API key with a spending limit (Guess the link's Claude decks) |
-| Nov 5 | Go public: create the GitHub repo, push, add the `koreader-plugin` topic (so AppStore lists Afterword), upload `docs/images/social.png` as the social preview, push tag `v1.0.0`. Release notes: docs/releases/v1.0.0.md |
+| Dec 8 | Gone public with v1.1.0 (v1.0.0 was the private preview): repo public, `koreader-plugin` topic, `app-request` label. Still to do: upload `docs/images/social.png` as the social preview (Settings → General) |
 | Nov 7 | Family calendar: decided — secret iCal address in `afterword-calendars.txt` (Google's sign-in for TVs and e-readers doesn't allow Calendar or Tasks); to-do: Afterword's own Top 3 |
 | Dec 8 | Claude Code yes button (was post 14): cancelled |
 
