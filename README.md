@@ -22,6 +22,7 @@ engine, xiangqi, sudoku and party games, made for e-ink and running inside
 | ⚫ | **Gomoku · Othello** | Five in a row with tap-to-zoom (and an optional no-blocked-fives rule), and Othello. |
 | 🃏 | **Texas Hold'em** | Against three bots with their own personalities. Play money only. |
 | 📅 | **Family calendar** | Your family's calendars (Google, iCloud, Outlook) for today, tomorrow, the next 7 or 30 days. Repeating events, time zones, and an offline copy for when Wi-Fi is off. |
+| 🌙 | **Today on the sleep screen** | The page the Kobo shows while asleep: today's reading, your Top 3 and the calendar. After 6 pm it looks at tomorrow. Redrawn as the Kobo goes to sleep. |
 | ✅ | **Top 3 today** | Three things that would make today a good day. Tap the box to tick one off; unfinished ones carry over, with today's events underneath. |
 | 🎉 | **Heads up · Guess the link** | Party games: the Kobo on your forehead, page buttons for correct and pass; clue decks, plus new ones written by Claude. |
 

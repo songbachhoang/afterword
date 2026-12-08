@@ -11,7 +11,7 @@ local M = {}
 
 -- Every suite, in the order a full run uses. Add new apps' suites here.
 M.ALL = { "hub", "planner", "chess", "sudoku", "xiangqi", "caro", "othello", "holdem", "headsup", "guess",
-          "calendar", "top3", "gallery" }
+          "calendar", "top3", "today", "gallery" }
 
 function M.run(outdir)
     require("afterword/store").deleteAll()

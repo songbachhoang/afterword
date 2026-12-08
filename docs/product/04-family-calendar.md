@@ -1,4 +1,4 @@
-# Product notes 04: The family calendar and Top 3 today
+# Product notes 04: The family calendar, Top 3 today and the Today sleep screen
 
 ## Problem
 A family's week lives in a shared calendar on everyone's phone: school runs, swim class, the
@@ -37,3 +37,21 @@ and anyone who wants three things to do today written somewhere calm.
   month later without a network; Top 3 carrying over, a skipped day, a clock reset to 2012.
 - **On-device suites** (`scripts/screenshots.sh calendar,top3`): first open, a good and a bad
   calendar, every view, paging, offline refresh; writing, ticking, and the next morning.
+
+## Today on the sleep screen
+A Kobo spends most of its life asleep, showing one picture. That picture is the calmest
+dashboard in the house, so Afterword puts the day on it.
+
+| Problem | Decision |
+|---|---|
+| KOReader gives plugins no warning before it sleeps | Afterword **wraps KOReader's sleep-screen setup** and draws the page just before it appears |
+| Drawing a full-screen picture at every sleep is slow | The page has a **key made of everything drawn**; the picture is drawn only when the key changes (a tick, a new event, the evening switch) |
+| At night, "today" is the wrong question | **From 6 pm the page looks at tomorrow**: tomorrow's date and events, tonight's reading, and the Top 3 items still to do ("carries to tomorrow") |
+| A busy day doesn't fit | Sections give way in order, and a cut list ends with **"+ 3 more"**, never silently |
+| Changing someone's sleep screen | It uses KOReader's own "custom image" mode, and **"stop using it" puts back the sleep screen that was there before** |
+| An unset clock (a flat battery restarts in 2012) | The page says so instead of showing 2012's date |
+
+Measures: `tests/test_today.lua` (sections, the evening switch, the redraw key);
+`scripts/screenshots.sh calendar,top3,today` checks the switch on and off, no redraw when nothing
+changed, a redraw from KOReader's own sleep-screen setup after a tick, and saves the morning and
+evening pictures.

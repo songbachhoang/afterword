@@ -29,6 +29,20 @@ function Afterword:init()
         Afterword.opened_from_launch = true
         UIManager:scheduleIn(1.5, function() self:onAfterwordHub() end)
     end
+    -- The Today sleep screen is drawn just before the Kobo sleeps. KOReader sends plugins no
+    -- event before its sleep screen appears, so its setup is wrapped, once per session.
+    if not Afterword.sleep_hooked then
+        Afterword.sleep_hooked = true
+        local Screensaver = require("ui/screensaver")
+        local setup = Screensaver.setup
+        Screensaver.setup = function(screensaver, event, ...)
+            if event == nil then   -- sleeping, not powering off or rebooting
+                local ok, err = pcall(function() require("afterword/day/today_image").beforeSleep() end)
+                if not ok then require("logger").warn("Afterword: Today sleep screen:", err) end
+            end
+            return setup(screensaver, event, ...)
+        end
+    end
     -- Development only: AFTERWORD_AUTOTEST=<folder> runs the scripted self-test (afterword/dev/).
     if os.getenv("AFTERWORD_AUTOTEST") and not Afterword.autotest_started then
         Afterword.autotest_started = true

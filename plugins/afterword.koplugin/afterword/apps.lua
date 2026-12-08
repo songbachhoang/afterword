@@ -28,7 +28,7 @@ return {
 
         { id = "calendar", section = "day", title = _("Family calendar"), module = "afterword/day/calendar_screen" },
         { id = "top3", section = "day", title = _("Top 3 today"), module = "afterword/day/top3_screen" },
-        { id = "today", section = "day", title = _("Today on the sleep screen"), soon = "nov 10" },
+        { id = "today", section = "day", title = _("Today on the sleep screen"), module = "afterword/day/today_screen" },
 
         { id = "claudecode", section = "ai", title = _("Claude Code remote"), soon = "nov 11" },
     },

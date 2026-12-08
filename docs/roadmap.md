@@ -27,7 +27,7 @@ private until we decide to open it.
 | 10 | Sat Nov 7 | Texas Hold'em vs three bot personalities | built |
 | 11 | Sun Nov 8 | Family calendar: any iCal feed (Google, iCloud, Outlook), today / tomorrow / 7 / 30 days, works offline | built |
 | 12 | Mon Nov 9 | Top 3 today: three slots, tick by tapping, unfinished ones carry over, today's events underneath | built |
-| 13 | Tue Nov 10 | Today on the sleep screen: tonight's reading, events, top 3 | to confirm |
+| 13 | Tue Nov 10 | Today on the sleep screen: tonight's reading, Top 3 and the calendar, redrawn as the Kobo sleeps; tomorrow after 6 pm | built |
 | 14 | Wed Nov 11 | A yes button for Claude Code, and the recap | to confirm |
 
 ## Each day

@@ -46,27 +46,11 @@ end
 
 -- Today's events from the calendar's offline copy (never downloads anything).
 function Top3Screen:todayEvents()
-    local ok, list = pcall(function()
-        local CalendarScreen = require("afterword/day/calendar_screen")
-        local Feeds = require("afterword/day/feeds")
-        local Tz = require("afterword/day/tz")
-        local lfs = require("libs/libkoreader-lfs")
-        local path = CalendarScreen.configPath()
-        if lfs.attributes(path, "mode") ~= "file" then return {} end
-        local dir = Store.dir() .. "/calendars"
-        local st, cfg = Feeds.load({ config_path = path, dir = dir, store = Store.open("calendar") })
-        if #cfg.calendars == 0 then return {} end
-        local home = Tz.zone(st.zone or "UTC") or Tz.zone("UTC")
-        local today = Agenda.today(home, Agenda.nowUtc(home))
-        local twelve = G_reader_settings:isTrue("twelve_hour_clock")
-        local out = {}
-        local groups = Agenda.group(st.items or {}, today, today + 1, home)
-        for _i, o in ipairs(groups[1] and groups[1].items or {}) do
-            table.insert(out, Agenda.timeText(o, today, home, twelve) .. "  " .. (o.title or ""))
-        end
-        return out
-    end)
-    return ok and list or {}
+    local out = {}
+    for _i, e in ipairs(require("afterword/day/sources").events(0)) do
+        table.insert(out, e.time .. "  " .. e.title)
+    end
+    return out
 end
 
 function Top3Screen:current()
