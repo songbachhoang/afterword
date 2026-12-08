@@ -5,7 +5,7 @@ calendar to a 2,200 Elo chess engine and party games, running inside
 [KOReader](https://github.com/koreader/koreader). Pick the ones you want from a small store on
 the Kobo, set them up from your phone, and ask for the next one. Tested daily on a Kobo Libra 2.
 
-[Install](#install) · [Request an app](https://github.com/songbachhoang/afterword/issues/new?template=app-request.yml) · [Release notes](docs/releases/v1.1.0.md)
+[Install](#install) · [Request an app](https://github.com/songbachhoang/afterword/issues/new?template=app-request.yml) · [Release notes](docs/releases/v1.1.1.md)
 
 ![Afterword on e-ink: the store, reading planner, family calendar, Today sleep screen, chess, sudoku, gomoku and phone setup](docs/images/hero.png)
 
@@ -60,16 +60,23 @@ and Othello's matches Edax (move counts to depth 11), and every game has its own
 
 ## Install
 
-You need a Kobo (or any device) running KOReader. No KOReader yet? Follow
-[KOReader's guide for Kobo](https://github.com/koreader/koreader/wiki/Installation-on-Kobo-devices),
-or [docs/kobo-setup.md](docs/kobo-setup.md).
+You need a Kobo on firmware 4.x (Settings → Device information → Software version) and its
+USB cable. You don't need KOReader yet: the installer adds it.
 
 1. Download **`Afterword-for-Kobo.zip`** from [Releases](https://github.com/songbachhoang/afterword/releases/latest) and unzip it.
 2. Plug in the Kobo and tap Connect.
 3. Double-click **Install Afterword** (`.command` on a Mac, `.bat` on Windows,
-   `install-afterword-linux.sh` on Linux). It copies Afterword, checks every file, adds
-   Afterword to the Kobo's home-screen menu when NickelMenu is there, and ejects the Kobo.
-4. Unplug, open KOReader, then Afterword. The store opens: tap **get** on the apps you want.
+   `install-afterword-linux.sh` on Linux). It adds whatever is missing:
+   [KOReader](https://github.com/koreader/koreader), [NickelMenu](https://github.com/pgaskin/NickelMenu)
+   (the home-screen menu that opens it) and Afterword. It checks every file, keeps KOReader's
+   files out of the Kobo library, and ejects the Kobo.
+4. Unplug. If NickelMenu was just added, the Kobo shows an update screen and restarts once.
+   Then tap **More** at the bottom right of the home screen → **Afterword**. The store opens:
+   tap **get** on the apps you want.
+
+Undo: a file named `uninstall` in `.adds/nm/` removes NickelMenu; deleting `.adds/koreader`
+removes KOReader and Afterword. Kobo firmware 5.x isn't supported by NickelMenu yet; there,
+follow [KOReader's guide](https://github.com/koreader/koreader/wiki/Installation-on-Kobo-devices).
 
 Other ways in:
 
@@ -140,6 +147,9 @@ screenshots. Daily progress: [docs/roadmap.md](docs/roadmap.md).
 - Chess glyphs from GNU FreeFont's FreeSerif, which ships with KOReader.
 - Interface ideas from television by Alexandre Pasmantier.
 - KOReader, which Afterword runs inside, and its AppStore plugin by omer-faruq for installs.
+- NickelMenu by Patrick Gaskin, which the installer adds to open KOReader from the home screen.
+  The installer zip ships unchanged copies of KOReader (AGPL-3.0) and NickelMenu (MIT); see
+  `kobo-files/THIRD-PARTY.txt` inside it.
 
 Licensed under the GNU AGPL v3, the same license as KOReader. See [LICENSE](LICENSE).
 

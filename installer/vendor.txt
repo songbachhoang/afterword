@@ -1,0 +1,8 @@
+# Third-party files that scripts/package.sh downloads into Afterword-for-Kobo.zip (kobo-files/),
+# so the installers can set up a stock Kobo, and describes in kobo-files/THIRD-PARTY.txt. Each
+# download is checked against its sha256. To update one, change its whole line here.
+#
+# name               version      file                             sha256                                                            url
+koreader             v2026.07.1   koreader-kobo-v2026.07.1.zip     0f36a62ce73b12516f969e4ad7862cc06920afb03c7bd4db29a0d990bdd84b2f  https://github.com/koreader/koreader/releases/download/v2026.07.1/koreader-kobo-v2026.07.1.zip
+nickelmenu           v0.6.0       KoboRoot.tgz                     322ff9aa863860e8f5f7e0b55cae561c54bf95983b9bce1d19819d1225d064af  https://github.com/pgaskin/NickelMenu/releases/download/v0.6.0/KoboRoot.tgz
+nickelmenu-license   v0.6.0       NickelMenu-v0.6.0-LICENSE        16ab8b4d63c2b06fd0b0ad647e461478906124c9041b44b4cc6da73dcf9a87cc  https://raw.githubusercontent.com/pgaskin/NickelMenu/v0.6.0/LICENSE

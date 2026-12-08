@@ -1,24 +1,49 @@
 #!/bin/bash
 # Installs Afterword on a Kobo plugged into this Mac. Double-click it in Finder.
 #
-# It copies the afterword.koplugin folder that sits next to this file into KOReader's plugins
-# folder on the Kobo, checks every file arrived intact, adds an Afterword entry to the Kobo's
-# home-screen menu when NickelMenu is installed, keeps KOReader's files out of the Kobo
-# library, and ejects the Kobo. Nothing else on the Kobo is touched.
+# What it does, in this order, stopping at the first problem:
+# 1. If KOReader is missing, copies it from kobo-files/koreader (firmware 4.x only).
+# 2. Copies the afterword.koplugin folder next to this file into KOReader's plugins folder.
+# 3. If NickelMenu is missing, puts its KoboRoot.tgz in .kobo/ (firmware 4.x only); the Kobo
+#    installs it after the eject. NickelMenu last, so its menu never points at a KOReader
+#    that failed to copy.
+# 4. Adds the KOReader and Afterword entries to the home-screen menu (More), keeps KOReader's
+#    files out of the Kobo library, and ejects the Kobo.
+# Every copy goes to a side folder first and is compared file by file before it's used.
+# KOReader and NickelMenu are left alone when they're already there.
 #
 # AFTERWORD_KOBO=<folder> skips finding and ejecting the Kobo and installs into that folder
-# instead. tests/install_installer.sh uses it to install into a fake Kobo.
+# instead. tests/install_installer.sh uses it to install into fake Kobos.
 cd "$(dirname "$0")" || exit 1
 PLUGIN=afterword.koplugin
+FILES=kobo-files
 KOREADER_HELP=https://github.com/koreader/koreader/wiki/Installation-on-Kobo-devices
 # The same line docs/kobo-setup.md describes: Kobo's own library skips hidden folders, so it
 # stops listing KOReader's icons and licences as books.
 EXCLUDE='ExcludeSyncFolders=(\\.(?!kobo|adobe).+|([^.][^/]*/)+\\..+)'
-# The same entry as device/nm/afterword: opens KOReader straight into Afterword.
-SHORTCUT='menu_item :main :Afterword :cmd_spawn :quiet :exec env AFTERWORD_OPEN=1 /mnt/onboard/.adds/koreader/koreader.sh'
+# The same entries as docs/kobo-setup.md and device/nm/afterword.
+KOREADER_ENTRY='menu_item :main :KOReader :cmd_spawn :quiet :exec /mnt/onboard/.adds/koreader/koreader.sh'
+AFTERWORD_ENTRY='menu_item :main :Afterword :cmd_spawn :quiet :exec env AFTERWORD_OPEN=1 /mnt/onboard/.adds/koreader/koreader.sh'
 
 stop() { echo; printf '%s\n' "$@"; exit 1; }
-plugin_files() { (cd "$PLUGIN" && find . -type f ! -name '.DS_Store' ! -name '._*' -print0); }
+tree_files() { (cd "$1" && find . -type f ! -name '.DS_Store' ! -name '._*' -print0); }
+# copy_verified <folder> <new folder>: copies every file, then compares each one, because
+# copies to a Kobo can skip files without any error (docs/kobo-setup.md). Sets $count.
+# cat copies only the contents, so macOS adds no ._ files.
+copy_verified() {
+    rm -rf "$2" && mkdir -p "$2" || return 1
+    tree_files "$1" | while IFS= read -r -d '' f; do
+        mkdir -p "$2/${f%/*}" && cat "$1/$f" >"$2/$f" || exit 1
+    done || return 1
+    sync
+    count=0
+    local bad=0
+    while IFS= read -r -d '' f; do
+        count=$((count + 1))
+        cmp -s "$1/$f" "$2/$f" || { echo "  Didn't copy correctly: ${f#./}"; bad=1; }
+    done < <(tree_files "$1")
+    [ $bad -eq 0 ] && [ "$(find "$2" -type f | wc -l | tr -d ' ')" -eq "$count" ]
+}
 
 [ -f "$PLUGIN/main.lua" ] || stop "The $PLUGIN folder isn't next to this file." \
     "Unzip the whole Afterword-for-Kobo.zip first, then double-click this file in the unzipped folder."
@@ -47,44 +72,88 @@ echo "Installing Afterword on $kobo"
 ls "$kobo" >/dev/null 2>&1 || stop "This Mac didn't let Terminal open the Kobo." \
     "Open System Settings → Privacy & Security → Files & Folders → Terminal, turn on" \
     "Removable Volumes, then double-click this file again."
-[ -d "$kobo/.adds/koreader" ] || stop "KOReader isn't installed on this Kobo yet, and Afterword runs inside KOReader." \
-    "Install KOReader first, following $KOREADER_HELP" \
-    "then double-click this file again."
 
-# Copy into a side folder first, so the Afterword already on the Kobo stays usable until the
-# new copy is proven complete. cat copies only the contents, so macOS adds no ._ files.
-dest=$kobo/.adds/koreader/plugins
-new=$dest/$PLUGIN.new
-echo "Copying Afterword to the Kobo..."
-mkdir -p "$dest" && rm -rf "$new" && mkdir "$new" && plugin_files | while IFS= read -r -d '' f; do
-    mkdir -p "$new/$(dirname "$f")" && cat "$PLUGIN/$f" >"$new/$f" || exit 1
-done || stop "Copying stopped partway. Check the Kobo is still plugged in and has free space," \
-    "then double-click this file again."
-sync
-
-# Copies to a Kobo can skip files without any error (docs/kobo-setup.md), so compare every file.
-count=0
-bad=0
-while IFS= read -r -d '' f; do
-    count=$((count + 1))
-    cmp -s "$PLUGIN/$f" "$new/$f" || { echo "  Didn't copy correctly: ${f#./}"; bad=1; }
-done < <(plugin_files)
-[ "$(find "$new" -type f | wc -l | tr -d ' ')" -eq "$count" ] || bad=1
-if [ $bad -ne 0 ]; then
-    rm -rf "$new"
-    stop "Some files didn't copy correctly, so nothing was changed on the Kobo." \
-        "Unplug the Kobo, plug it back in, tap Connect, then double-click this file again."
+# KOReader and NickelMenu need Kobo firmware 4.x. Check once, before anything is changed.
+need_koreader=0; [ -d "$kobo/.adds/koreader" ] || need_koreader=1
+need_nm=0; [ -d "$kobo/.adds/nm" ] || need_nm=1
+if [ $need_koreader -eq 1 ] || [ $need_nm -eq 1 ]; then
+    [ -f "$FILES/KoboRoot.tgz" ] && [ -f "$FILES/koreader/koreader.sh" ] || stop "The $FILES folder isn't next to this file." \
+        "Unzip the whole Afterword-for-Kobo.zip first, then double-click this file in the unzipped folder."
+    firmware=$(head -n 1 "$kobo/.kobo/version" 2>/dev/null | cut -d, -f3 | tr -d '\r ')
+    case $firmware in
+        4.*) ;;
+        *)
+            if [ -n "$firmware" ]; then about="This Kobo runs firmware $firmware."
+            else about="Couldn't read which firmware this Kobo runs."; fi
+            [ $need_koreader -eq 1 ] && stop "$about" \
+                "Afterword opens from the Kobo's home screen through NickelMenu, which only works on" \
+                "Kobo firmware 4.x so far, so nothing was changed. KOReader's own guide covers other" \
+                "ways to set up this Kobo: $KOREADER_HELP" \
+                "Once KOReader is on the Kobo, double-click this file again to add Afterword."
+            echo "$about NickelMenu, the home-screen launcher, only works on firmware 4.x so far,"
+            echo "so it was skipped. Open Afterword from KOReader instead."
+            need_nm=0 ;;
+    esac
 fi
 
-# Swap in the new copy. Removing the old folder first means files from an older version don't
-# linger. Afterword was called Carta before v1.0.0; that old folder goes too.
-rm -rf "${dest:?}/$PLUGIN" "${dest:?}/carta.koplugin" && mv "$new" "$dest/$PLUGIN" \
+if [ $need_koreader -eq 1 ]; then
+    version=$(head -n 1 "$FILES/koreader/git-rev" 2>/dev/null)
+    bytes=$(find "$FILES/koreader" -type f -exec cat {} + | wc -c | tr -d ' ')
+    files=$(find "$FILES/koreader" -type f | wc -l | tr -d ' ')
+    need=$((bytes / 1048576 + files / 32 + 10))  # contents, plus up to 32 KB of slack per file
+    free=$(df -Pk "$kobo" | awk 'NR == 2 { print int($4 / 1024) }')
+    [ "$free" -ge "$need" ] || stop "KOReader needs about $need MB free on the Kobo, but it only has $free MB." \
+        "Remove a few books from the Kobo to make room, then double-click this file again."
+    echo "Copying KOReader $version to the Kobo (about $files files, this takes a minute)..."
+    if ! copy_verified "$FILES/koreader" "$kobo/.adds/koreader.new"; then
+        rm -rf "$kobo/.adds/koreader.new"
+        stop "KOReader didn't copy correctly, so it wasn't installed and nothing else was changed." \
+            "Unplug the Kobo, plug it back in, tap Connect, then double-click this file again."
+    fi
+    mv "$kobo/.adds/koreader.new" "$kobo/.adds/koreader" || stop "Couldn't finish installing KOReader. Double-click this file again."
+    echo "Installed KOReader $version. All $count files verified."
+fi
+
+# The Afterword already on the Kobo stays usable until the new copy is proven complete.
+dest=$kobo/.adds/koreader/plugins
+echo "Copying Afterword to the Kobo..."
+if ! copy_verified "$PLUGIN" "$dest/$PLUGIN.new"; then
+    rm -rf "$dest/$PLUGIN.new"
+    stop "Some Afterword files didn't copy correctly, so Afterword wasn't changed." \
+        "Unplug the Kobo, plug it back in, tap Connect, then double-click this file again."
+fi
+# Removing the old folder first means files from an older version don't linger. Afterword was
+# called Carta before v1.0.0; that old folder goes too.
+rm -rf "${dest:?}/$PLUGIN" "${dest:?}/carta.koplugin" && mv "$dest/$PLUGIN.new" "$dest/$PLUGIN" \
     || stop "Couldn't finish replacing the old Afterword. Double-click this file again."
 echo "All $count files verified."
 
+nm_added=0
+root=$kobo/.kobo/KoboRoot.tgz
+if [ $need_nm -eq 1 ]; then
+    # A KoboRoot.tgz that's already there is a Kobo update waiting to install: don't replace it.
+    [ ! -f "$root" ] || cmp -s "$FILES/KoboRoot.tgz" "$root" || stop "The Kobo has an update waiting to install." \
+        "Unplug it, let it finish and restart, then plug it back in and double-click this file again."
+    cat "$FILES/KoboRoot.tgz" >"$root" && sync && cmp -s "$FILES/KoboRoot.tgz" "$root" || {
+        rm -f "$root"
+        stop "NickelMenu didn't copy correctly. Unplug the Kobo, plug it back in, tap Connect, then" \
+            "double-click this file again."
+    }
+    mkdir -p "$kobo/.adds/nm" && nm_added=1
+    echo "NickelMenu will install when you unplug: the Kobo restarts once by itself."
+fi
+
+# Run again before unplugging: NickelMenu is still waiting to install.
+cmp -s "$FILES/KoboRoot.tgz" "$root" 2>/dev/null && nm_added=1
+has_nm=0
 if [ -d "$kobo/.adds/nm" ]; then
-    printf '%s\n' "# NickelMenu entry: open KOReader straight into the Afterword hub." "$SHORTCUT" \
-        >"$kobo/.adds/nm/afterword" && echo "Added Afterword to the Kobo's home-screen menu."
+    has_nm=1
+    # Add a KOReader entry only if no other NickelMenu file already opens KOReader.
+    if ! grep -ls 'koreader/koreader.sh' "$kobo/.adds/nm"/* 2>/dev/null | grep -qv '/afterword$'; then
+        printf '%s\n' "$KOREADER_ENTRY" >"$kobo/.adds/nm/koreader"
+    fi
+    printf '%s\n' "# NickelMenu entry: open KOReader straight into the Afterword hub." "$AFTERWORD_ENTRY" \
+        >"$kobo/.adds/nm/afterword" && echo "Added Afterword to the Kobo's home-screen menu (More)."
 fi
 
 # Add the line under [FeatureSettings] (or add that section), leaving every other byte as it was.
@@ -109,4 +178,13 @@ if [ -z "${AFTERWORD_KOBO:-}" ]; then
     fi
 fi
 echo
-echo "Done. Unplug the Kobo, open KOReader, then Afterword (home screen menu, or Tools → More tools → Afterword)."
+if [ $nm_added -eq 1 ]; then
+    echo "Done. Unplug the Kobo. It shows an update screen and restarts once (about a minute)."
+    echo "Then tap More at the bottom right of the home screen and choose Afterword."
+    echo "(Inside KOReader, it's also under Tools → More tools → Afterword.)"
+elif [ $has_nm -eq 1 ]; then
+    echo "Done. Unplug the Kobo, tap More at the bottom right of the home screen, and choose Afterword."
+    echo "(Inside KOReader, it's also under Tools → More tools → Afterword.)"
+else
+    echo "Done. Unplug the Kobo, open KOReader, then Tools → More tools → Afterword."
+fi

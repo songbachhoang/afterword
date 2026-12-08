@@ -4,7 +4,8 @@ name: release
 # - afterword.koplugin.zip: KOReader's AppStore plugin installs and updates Afterword from it,
 #   and offers an update when the tag is newer than the version in _meta.lua on the device.
 # - Afterword-for-Kobo.zip: the plugin plus double-click installers (installer/) for people
-#   installing from a computer over USB.
+#   installing from a computer over USB, and the KOReader and NickelMenu releases pinned in
+#   installer/vendor.txt, which scripts/package.sh downloads and checks against their sha256.
 on:
   push:
     tags: ["v*"]
