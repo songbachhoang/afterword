@@ -1,4 +1,4 @@
-# Roadmap: 14 posts, October 29 – November 11, 2026
+# Roadmap: 13 posts, October 29 – November 10, 2026
 
 One post a day on TikTok, Threads and LinkedIn. Each post shows something working on the
 real Kobo, with a short product note in `docs/product/`. All ten apps of the first stretch
@@ -28,7 +28,6 @@ private until we decide to open it.
 | 11 | Sun Nov 8 | Family calendar: any iCal feed (Google, iCloud, Outlook), today / tomorrow / 7 / 30 days, works offline | built |
 | 12 | Mon Nov 9 | Top 3 today: three slots, tick by tapping, unfinished ones carry over, today's events underneath | built |
 | 13 | Tue Nov 10 | Today on the sleep screen: tonight's reading, Top 3 and the calendar, redrawn as the Kobo sleeps; tomorrow after 6 pm | built |
-| 14 | Wed Nov 11 | A yes button for Claude Code, and the recap | to confirm |
 
 ## Each day
 1. Install on the Kobo: `scripts/install.sh <kobo-ip>` over Wi-Fi (or no address, over USB).
@@ -44,6 +43,7 @@ private until we decide to open it.
 | Nov 5 | A Claude API key with a spending limit (Guess the link's Claude decks) |
 | Nov 5 | Go public: create the GitHub repo, push, add the `koreader-plugin` topic (so AppStore lists Afterword), upload `docs/images/social.png` as the social preview, push tag `v1.0.0`. Release notes: docs/releases/v1.0.0.md |
 | Nov 7 | Family calendar: decided — secret iCal address in `afterword-calendars.txt` (Google's sign-in for TVs and e-readers doesn't allow Calendar or Tasks); to-do: Afterword's own Top 3 |
+| Dec 8 | Claude Code yes button (was post 14): cancelled |
 
 ## Limits that shape the list
 - No background work or notifications: syncing happens when the Kobo wakes or the app opens.
